@@ -60,7 +60,7 @@ summary{list-style:none;display:flex;justify-content:space-between;align-items:c
 #a .card{border:0;border-radius:20px;box-shadow:0 1px 3px #14202b1a,0 0 0 1px #14202b0a}#a header{padding:14px 16px}#a header>span{display:flex;align-items:center;gap:8px}.hi{display:flex;align-items:center;justify-content:center;gap:12px;font-size:21px;font-weight:650}
 button,.tile,nav,.ln,.stp,.hero{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button,a,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #upd{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:50;background:#f2a900;border:0;border-radius:99px;box-shadow:0 6px 18px #0004;white-space:nowrap}
-#a{min-height:100dvh;touch-action:pan-y}#a main{touch-action:pan-y}#a .scroll,#a .chips,#a .who{touch-action:pan-x pan-y}.stale main,.stale #wb,.stale #we{pointer-events:none}.stale::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;background:#f2a900;z-index:40;animation:ld 1s infinite}@keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+#a{min-height:100dvh;touch-action:pan-y}#a main{touch-action:pan-y}#a .scroll,#a .chips,#a .who{touch-action:pan-x pan-y}.stale main,.stale #wb,.stale #we{pointer-events:none}
 .inR{animation:inR .16s ease-out}.inL{animation:inL .16s ease-out}@keyframes inR{from{transform:translateX(40%);opacity:.3}}@keyframes inL{from{transform:translateX(-40%);opacity:.3}}@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
 .can{display:flex;flex-wrap:wrap;gap:8px}.can button{border-radius:99px;font-weight:500}.can [aria-pressed=false] .ic{opacity:.15}.can [aria-pressed=true]{background:var(--okb);border-color:#1c9a53;color:var(--ok);font-weight:600}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.tri button{padding:6px}.tri [aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}.pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin-top:8px}.pk button{padding:0;border-radius:14px}.pk .ic{margin:0}.pk [aria-pressed=true]{outline:3px solid #f2a900;outline-offset:1px}
@@ -277,7 +277,7 @@ const exact=ms=>{const d=pk(ms),h=d.getUTCHours();return `${h%12||12}:${p2(d.get
 const nice=ds=>{const[y,m,d]=ds.split('-');return `${LONG[dow(ds)]}, ${+d} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${y}`};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 let snT;const snap=(k,ok)=>{clearTimeout(snT);snT=setTimeout(()=>{const e=document.getElementById(k);if(!e.classList.contains('stale')&&ok())store.set('shop_snap_'+k,{d:dateOf(now()),h:e.innerHTML})},400)};
-if('serviceWorker'in navigator&&(location.protocol=='https:'||location.hostname=='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data=='new'){const b=$('#upd');b.hidden=false;b.onclick=()=>location.reload()}});navigator.serviceWorker.controller?.postMessage('hello')}
+if('serviceWorker'in navigator&&(location.protocol=='https:'||location.hostname=='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data=='new'){const b=$('#upd');b.hidden=false;b.onclick=()=>location.reload();document.addEventListener('visibilitychange',()=>{if(document.hidden&&!document.querySelector('dialog[open]')&&![...document.querySelectorAll('input,textarea')].some(i=>!/checkbox|date|month|file/.test(i.type)&&i.value!=i.defaultValue))location.reload()})}});navigator.serviceWorker.controller?.postMessage('hello')}
 const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,4000)};
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>p2(b.toString(16))).join('');
 const metres=(a,b,s)=>Math.hypot((a-s.lat)*111320,(b-s.lng)*111320*s.cosLat);
@@ -287,6 +287,13 @@ const howTo=k=>{const u=navigator.userAgent,ios=/iPhone|iPad/.test(u),app=naviga
   if(ios&&!app)return st(['Tap the <b>page menu</b> on the left side of the address bar.','Tap <b>More</b> (the three dots).',`Find <b>${n}</b> and choose <b>Allow</b>.`,'Come back here and tap the button below.'])+`<details><summary>Not there?</summary><p>Open iPhone <b>Settings</b>, <b>Apps</b>, <b>Safari</b>, <b>${n}</b>, and choose <b>Allow</b>.${k=='loc'?' Also check <b>Settings</b>, <b>Privacy and Security</b>, <b>Location Services</b>, <b>Safari Websites</b>.':''}</p></details>`;
   if(ios)return st([`Open iPhone <b>Settings</b>, <b>Privacy and Security</b>, <b>${k=='loc'?'Location Services':'Camera'}</b>.`,'Allow it for <b>Safari Websites</b> or <b>Shop</b>.','Come back here and tap the button below.']);
   return st(['Tap the <b>icon next to the address</b> at the top of the browser.','Tap <b>Permissions</b>.',`Turn on <b>${n}</b>.`,'Come back here and tap the button below.'])+(k=='loc'?'<details><summary>Not there?</summary><p>Pull down from the top of the screen and turn on <b>Location</b>. Then open phone <b>Settings</b>, <b>Apps</b>, your browser, <b>Permissions</b>, <b>Location</b>, and allow it with <b>precise location</b>.</p></details>':'')};
+const hiccup=e=>['already-exists','internal','unavailable','aborted','cancelled','deadline-exceeded','failed-precondition','unknown'].includes(e?.code)||/INTERNAL ASSERTION|already exists/i.test(e?.message||'');
+let recT;async function recover(e){if(recT)return;recT=1;console.error(e);let n=0;try{n=+sessionStorage.getItem('shop_rec')||0;sessionStorage.setItem('shop_rec',n+1)}catch{}
+  // get the newest version of the page first, so a faulty old copy on the phone cannot come back
+  try{const k=location.origin+location.pathname,r=await Promise.race([fetch(k+'?fresh='+Date.now(),{cache:'no-store'}),new Promise((a,b)=>setTimeout(()=>b(1),15000))]);if(r.ok)await(await caches.open('shop-app')).put(k,r)}catch{}
+  const busy=()=>document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);await new Promise(r=>setTimeout(r,[0,3000,10000,30000][Math.min(n,3)]));while(busy()||offline())await new Promise(r=>setTimeout(r,1500));location.reload()}
+setTimeout(()=>{if(!recT)try{sessionStorage.removeItem('shop_rec')}catch{}},25000);
+addEventListener('unhandledrejection',e=>{if(/INTERNAL ASSERTION/.test(e.reason?.message||''))recover(e.reason)});addEventListener('error',e=>{if(/INTERNAL ASSERTION/.test(e.message||''))recover(e)});
 const settled=(ref,test)=>new Promise((ok,no)=>{let off;const end=(f,v)=>{clearTimeout(t);setTimeout(()=>off?.());f(v)},t=setTimeout(()=>end(no,Error('Slow internet. Try again.')),15000);
   off=ref.onSnapshot({includeMetadataChanges:true},s=>{if(!s.metadata.hasPendingWrites&&s.exists&&test(s.data()))end(ok,s.data())},e=>end(no,e))});
 const stamp=()=>firebase.firestore.FieldValue.serverTimestamp();
@@ -464,7 +471,7 @@ function workerMoney(wid,W,day,after){
 function moneyAdmin(A){            // A: {me, canEdit, members(), workers(), repaint(), tab(), go()}
   let book='',wq,M,day=dateOf(now()),ents=null,D=null,base=null,un=[],month=day.slice(0,7),mc={},year=day.slice(0,4),pk=null,pun,fa=false,got=0,sec='';
   const nm=(who,alt)=>A.workers().find(w=>w.id==who)?.name||A.members().find(m=>m.id==who)?.name||alt||'?',adm=()=>A.members().filter(m=>['admin','owner'].includes(m.role)&&m.status=='approved'&&(m.role=='owner'||!m.can||m.can.includes('approve')));
-  const bad=e=>toast(why(e)),docs=q=>q.docs.map(d=>({id:d.id,...live_(d)})).filter(d=>!d.arch),E=()=>db_.collection('entries'),Y=()=>db_.collection('days');
+  const bad=e=>hiccup(e)&&e.code!='unavailable'?recover(e):toast(why(e)),docs=q=>q.docs.map(d=>({id:d.id,...live_(d)})).filter(d=>!d.arch),E=()=>db_.collection('entries'),Y=()=>db_.collection('days');
   db_.doc('config/lists').onSnapshot(s=>{LISTS={...LISTS,...s.data(),ok:!s.metadata.fromCache};A.repaint()},()=>{});
   db_.doc('config/money').onSnapshot(s=>{if(!s.exists&&s.metadata.fromCache)return;got=1;{const v=s.data();book=v?.book||'';M=v?.startDay?v:null}listen();wt=0;setTimeout(loadW,900);A.repaint()},bad);
   // Opening cash and bank for a day: last saved total before it, then every day in between.
@@ -986,7 +993,7 @@ function worker(){
   });
   addEventListener('online',()=>{if(!busy&&dev&&uid)show()});
   const code=()=>uid.slice(-4).toUpperCase();
-  function fail(e){stop();busy=false;say(`<span class="gi">${ic('clock',34)}</span><p>${esc(why(e))}</p><button class="p big">Try again</button>`);box.querySelector('button').onclick=()=>location.reload();if(navigator.onLine===false)addEventListener('online',()=>location.reload(),{once:true})}
+  function fail(e){if(hiccup(e)&&!busy&&!offline())return recover(e);stop();busy=false;say(`<span class="gi">${ic('clock',34)}</span><p>${esc(why(e))}</p><button class="p big">Try again</button>`);box.querySelector('button').onclick=()=>location.reload();if(navigator.onLine===false)addEventListener('online',()=>location.reload(),{once:true})}
   // Friendly guide. Goes on by itself when the permission is there.
   const guide=(k,test)=>new Promise(ok=>{let end;const fin=v=>{if(end)return;end=1;document.removeEventListener('visibilitychange',back_);ok(v)},back_=async()=>{if(!document.hidden&&await test())fin(true)};
     say(`<span class="gi">${ic(k=='loc'?'pin':'phone',34)}</span><h2>${k=='loc'?'Turn on location for this page':'Turn on the camera for this page'}</h2><p>${k=='loc'?'It is only used to check that you are in the shop.':'It is used for the QR code and your photo.'}</p>${howTo(k)}<button class="p big" id="gy">Done, continue</button><button id="gx">Not now</button>`);
@@ -1091,7 +1098,7 @@ function admin(){
   auth.onAuthStateChanged(u=>{munsub?.();if(!u||u.isAnonymous)return login();
     munsub=db.doc('members/'+u.uid).onSnapshot(d=>{if(d.exists||!d.metadata.fromCache)gate(u,d.data())},e=>trouble(e))});
   // Logged in, but the page could not open. Try once more by itself with a clean screen, then show the reason.
-  function trouble(e){console.error(e);started=false;const k='shop_fix';let n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1)}catch{n=9}store.del('shop_snap_a');store.del('shop_base');
+  function trouble(e){if(hiccup(e))return recover(e);console.error(e);started=false;const k='shop_fix';let n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1)}catch{n=9}store.del('shop_snap_a');store.del('shop_base');
     if(!n&&!denied(e))return location.reload();
     card(`<h2>${denied(e)?'No access yet':'The page could not open'}</h2><p>${denied(e)?'Firebase refused this account. Check that the new rules are published and that line 6 has the owner email.':esc(why(e))}</p><p class="mute">Account: ${esc(auth.currentUser?.email||'')}<br>Code: ${esc(String(e?.code||e?.message||e).slice(0,160))}</p><button class="p" id="tr" style="width:100%">Try again</button><button id="to" style="width:100%">Log out</button>`);
     $('#tr').onclick=()=>location.reload();$('#to').onclick=()=>auth.signOut().then(()=>location.reload())}
@@ -1119,14 +1126,14 @@ function admin(){
     if(!canEdit)root.classList.add('view');root.classList.toggle('no-money',!may('money'));root.classList.toggle('no-att',!may('att'));day=dateOf(now());month=day.slice(0,7);
     const who=root.querySelector('header>span');if(root.classList.contains('stale')&&!who?.textContent.startsWith(me.name))root.classList.remove('stale');   // another account was here before
     if(!root.classList.contains('stale')||!root.querySelector('nav.bot'))root.innerHTML=`<header><h1>${esc(SHOP_NAME)}</h1><span>${esc(me.name)}${av(me.name,34)}</span></header><main></main><nav class="np bot"></nav>`;
-    const bad=e=>toast(why(e)),ready=()=>{if(S&&(sec||!canEdit)&&got.m&&got.w&&got.d&&got.h){if(!got.f){got.f=1;if(may('att')&&!offline())fill().catch(bad);listen()}soon()}},got={};let rq;const soon=()=>{rq||=requestAnimationFrame(()=>{rq=0;paint()})};
+    const bad=e=>hiccup(e)?recover(e):toast(why(e)),ready=()=>{if(S&&(sec||!canEdit)&&got.m&&got.w&&got.d&&got.h){if(!got.f){got.f=1;if(may('att')&&!offline())fill().catch(bad);listen()}soon()}},got={};let rq;const soon=()=>{rq||=requestAnimationFrame(()=>{rq=0;paint()})};
     swipe(root.querySelector('main'));
     db.doc('config/settings').onSnapshot(d=>{if(!d.exists){if(!d.metadata.fromCache&&canEdit)create().catch(bad);return}S=d.data();const h=root.querySelector('h1');if(S?.name=='Shop App')S.name='';if(S?.name&&h)h.textContent=S.name;ready()},bad);
     if(canEdit)db.doc('config/secret').onSnapshot(d=>{if(!d.exists)return;sec=d.data();ready()},bad);
     db.collection('workers').onSnapshot(q=>{workers=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name));got.w=1;PEOPLE=[...members,...workers].map(p=>p.name);ready()},bad);
     if(!canEdit)got.d=1;else db.collection('devices').onSnapshot(q=>{devs=q.docs.map(d=>({id:d.id,...d.data()}));got.d=1;ready()},bad);
     db.collection('members').onSnapshot(q=>{members=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name));got.m=1;PEOPLE=[...members,...workers].map(p=>p.name);ready()},bad);
-    money=moneyAdmin({me,canEdit,may,ver:'28 Dec, 16:16',code:()=>sec?.rm,setCode:v=>db.doc('config/secret').update({rm:v}),members:()=>members,workers:()=>workers,ask,share,repaint:f=>got.f&&(f?paint(f):soon()),go:t=>{tab=t;paint(1);scrollTo(0,0)}});
+    money=moneyAdmin({me,canEdit,may,ver:'28 Dec, 16:34',code:()=>sec?.rm,setCode:v=>db.doc('config/secret').update({rm:v}),members:()=>members,workers:()=>workers,ask,share,repaint:f=>got.f&&(f?paint(f):soon()),go:t=>{tab=t;paint(1);scrollTo(0,0)}});
     db.collection('holidays').onSnapshot(q=>{hol={};q.docs.forEach(d=>hol[d.id]=d.data().label);got.h=1;ready()},bad);
     setInterval(()=>{if(may('att'))fill().catch(()=>{});if(tab=='today'&&!$('#dlg').open)paint()},120000);
   }
@@ -1185,7 +1192,7 @@ function admin(){
     more(m){
       const np=devs.filter(d=>d.status=='pending').length,nm=members.filter(x=>x.status=='pending').length;
       const L=[...(canEdit?[['access','Admins and workers','check','#15703f','Access']]:[]),...(may('people')?[['workers','Workers',"phone",'#1b62b8',np?np+' waiting':'Phones']]:[]),['people','People','user','#7a3fb0',nm?nm+' waiting':'Invite, order'],['pocket','Pocket','pocket','#c2410c','Pay back'],['history','History','book','#1b62b8','Closed days'],['years','Years','chart','#0e7480'],...(may('salary')?[['salary','Salary','cash','#8a5a00']]:[]),...(may('money')?[['xls','Add from Excel','down','#15703f','Nadeem\'s sheet'],['quick','Shortcuts','check','#c2410c','Daily things'],['sections','Sections','plus','#7a3fb0','Add your own'],['names','Saved names','search','#1b62b8','Suggestions'],['start','Starting balance','bank','#b0296b']]:[]),...(may('set')?[['qr','QR code','qr','#46566a','Print'],['settings','Shop settings','gear','#0e7480','Location, times'],['backup','Backup','book','#15703f','Everything saved'],...(may('money')?[['reset','Reset','trash','#b32626','Day, month, all']]:[])]:[])];
-      m.innerHTML=`<h2>More</h2><div class="tiles">${L.map(([k,v,i,c,u])=>tile(k,v,i,c,u||'').replace('data-v','data-o')).join('')}</div><button id="wk" class="big2">${ic('user')}Open the worker page</button><button id="out" class="big2">${ic('out')}Log out</button><p class="mute" style="text-align:center">Version 28 Dec, 16:16</p>`;
+      m.innerHTML=`<h2>More</h2><div class="tiles">${L.map(([k,v,i,c,u])=>tile(k,v,i,c,u||'').replace('data-v','data-o')).join('')}</div><button id="wk" class="big2">${ic('user')}Open the worker page</button><button id="out" class="big2">${ic('out')}Log out</button><p class="mute" style="text-align:center">Version 28 Dec, 16:34</p>`;
       m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>open(b.dataset.o));$('#wk').onclick=()=>{try{sessionStorage.setItem('shop_w',1)}catch{}location.hash=''};$('#out').onclick=()=>(store.del('shop_home'),store.del('shop_snap_a'),store.del('shop_base'),auth.signOut()).then(()=>location.reload())},
     // Everyone in one place, with check marks for what each person can do
     access(m){
