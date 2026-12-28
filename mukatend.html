@@ -44,13 +44,17 @@ dialog{border:0;border-radius:16px;padding:18px;width:min(440px,94vw);max-height
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14202b;color:#fff;padding:12px 18px;border-radius:12px;z-index:9;max-width:90vw}
 #poster{text-align:center}#poster svg{width:min(300px,80vw);height:auto}
 /* look */
+.dbl{padding:10px 0;border-top:1px solid var(--line)}.dbl .row{margin-top:8px}.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}label.btn{position:relative;color:#fff;cursor:pointer}
+.qk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.qk button{display:flex;align-items:center;gap:6px;text-align:left;border:0;border-radius:14px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);min-height:52px;line-height:1.15;padding:6px 14px}.qk .ic{margin:0}.qk small{display:block;font-weight:500;color:var(--mute)}
+.hh{display:flex;justify-content:space-between;gap:10px;align-items:center}.hh button{width:52px;height:52px;padding:0;border-radius:50%;font-size:28px;line-height:1;background:var(--main);color:#fff;border:0;flex:none}.h3g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.h3g span{background:#eef2f6;border-radius:14px;padding:10px 12px;font-size:14px;color:var(--mute)}.h3g b{display:block;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}.hd{margin-top:14px;border-top:2px solid var(--ink);padding-top:8px}.hd h3{margin-top:16px}.ln.gone{text-decoration:line-through;opacity:.6}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center}summary::-webkit-details-marker{display:none}summary::after{content:"+";flex:none;font-size:26px;line-height:1;width:36px;height:36px;border-radius:50%;background:#eef2f6;display:grid;place-items:center}details[open]>summary::after{content:"−"}
 .dt{display:inline-block;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);border-radius:99px;padding:1px 10px;font-size:13px;font-weight:650;vertical-align:1px}
 .av{display:grid;place-items:center;border-radius:50%;background:var(--c);color:#fff;font-weight:700;flex:none;line-height:1}.ti.sm{position:relative}.ti .av{position:absolute;right:-8px;bottom:-7px;border:2px solid #fff;box-sizing:content-box}
 .who{display:flex;gap:14px;overflow-x:auto;padding:10px 0 2px}.who>div{display:grid;justify-items:center;gap:3px;min-width:74px;text-align:center;font-size:15px;line-height:1.2}.who small{color:var(--mute);font-size:13px}
 .stackbar{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px;margin:8px 0 14px}.dg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dg>div{display:flex;gap:10px;align-items:center;line-height:1.25;font-size:15px}.dg b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
 .tiles.t2{grid-template-columns:1fr 1fr}.t2 .tile{min-height:140px;font-size:18px}.t2 .ti{width:64px;height:64px;border-radius:22px}
 .hero{position:relative;overflow:hidden;isolation:isolate;box-shadow:0 10px 24px #14202b26}.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:#fff;opacity:.08;z-index:-1}.hero::before{width:220px;height:220px;right:-70px;top:-90px}.hero::after{width:170px;height:170px;left:-60px;bottom:-80px}
-#a .card{border:0;border-radius:20px;box-shadow:0 1px 3px #14202b1a,0 0 0 1px #14202b0a}#a header{padding:14px 16px}#a header span{display:flex;align-items:center;gap:8px}.hi{display:flex;align-items:center;justify-content:center;gap:12px;font-size:21px;font-weight:650}
+#a .card{border:0;border-radius:20px;box-shadow:0 1px 3px #14202b1a,0 0 0 1px #14202b0a}#a header{padding:14px 16px}#a header>span{display:flex;align-items:center;gap:8px}.hi{display:flex;align-items:center;justify-content:center;gap:12px;font-size:21px;font-weight:650}
 button,.tile,nav,.ln,.stp,.hero{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button,a,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #upd{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:50;background:#f2a900;border:0;border-radius:99px;box-shadow:0 6px 18px #0004;white-space:nowrap}
 #a{min-height:100dvh;touch-action:pan-y}#a main{touch-action:pan-y}#a .scroll,#a .chips,#a .who{touch-action:pan-x pan-y}.stale main,.stale #wb,.stale #we{pointer-events:none}.stale::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;background:#f2a900;z-index:40;animation:ld 1s infinite}@keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
@@ -155,6 +159,12 @@ This typically indicates that your device does not have a healthy Internet conne
 (async()=>{
 // ===== Shared by the app (Excel download) and the Google Sheet script =====
 // Entry types: sale, recovery, expense, receipt, paid, byn (cash Nadeem put in bank), direct (customer paid bank directly), cashin (other cash in)
+// Sales and recovery money that has no receipt entry of its own is counted automatically.
+function autoRec(list) {
+  var L = {}; list.forEach(function (e) { if (e.type == 'receipt' && !e.void && e.ref) L[e.ref] = 1; });
+  return list.filter(function (e) { return !e.void && !L[e.id] && (e.type == 'recovery' || e.type == 'sale' && e.amount - (e.rem || 0) > 0); });
+}
+function gotOf(e) { return +e.amount - (e.type == 'sale' ? +e.rem || 0 : 0); }
 function calcDay(list, count, cash0, bank0) {
   var s = {sales:0, rem:0, recovery:0, cashin:0, exp:0, byn:0, direct:0, receipt:0, paid:0, pocket:0, payback:0, n:0, cIn:0, cOut:0, bIn:0, bOut:0};
   list.forEach(function (e) {
@@ -164,67 +174,89 @@ function calcDay(list, count, cash0, bank0) {
     else if (e.type == 'custom') { if (e.cash > 0) s.cIn += a; if (e.cash < 0) s.cOut += a; if (e.bank > 0) s.bIn += a; if (e.bank < 0) s.bOut += a; }   // admin's own sections
     else s[e.type] += a;
   });
+  s.auto = autoRec(list).reduce(function (a, e) { return a + gotOf(e); }, 0); s.recAll = s.receipt + s.auto + s.bIn;
   s.cash0 = cash0; s.bank0 = bank0;
   s.expected = cash0 + s.sales - s.rem + s.recovery + s.cashin - s.exp - s.byn - s.direct + s.cIn - s.cOut;
   s.counted = count == null ? null : +count;
   s.diff = s.counted == null ? null : Math.round((s.counted - s.expected) * 100) / 100;   // minus = cash is short
   s.cashEnd = s.counted == null ? s.expected : s.counted;
-  s.bank = bank0 + s.receipt - s.paid - s.exp + s.bIn - s.bOut;
+  s.bank = bank0 + s.auto + s.receipt - s.paid - s.exp + s.bIn - s.bOut;
   s.spent = s.exp - s.payback + s.pocket;                                                  // real expense of the day
   return s;
 }
 // Returns cells {r,c,v,f,b(old),h(eader),m(oney)} in the same blocks as the old Excel sheet.
-function layoutDay(list, s, prev) {
+// Colours of the shop's own daily sheet
+var K = {teal:'#31859B', aqua:'#DAEEF3', sky:'#92CDDC', ice:'#B7DEE8', green:'#9BBB59', purple:'#6B4F7D', lilac:'#CCC0DA', pale:'#E4DFEC', pink:'#E6B8B7', red:'#C0504D', lime:'#66FF99', leaf:'#00B050', orange:'#FAC08F', white:'#FFFFFF', cost:'#FF0000'};
+// info = {status:'', lines:[]} : who approved the day
+function layoutDay(list, s, prev, info) {
   var C = [], L = 'ABCDEFGHIJKLMNOPQRSTUVW';
   function put(r, c, v, o) { var x = {r:r, c:c, v:v}; for (var k in (o || {})) x[k] = o[k]; C.push(x); }
   function of(t) { return list.filter(function (e) { return !e.void && e.type == t; }); }
   function own(k, v) { return list.filter(function (e) { return !e.void && e.type == 'custom' && e[k] == v; }); }
   function lab(e) { return e.secName + ': ' + e.desc; }
-  function head(r, c, names) { names.forEach(function (n, i) { put(r, c + i, n, {h:1}); }); }
-  function rows(r, c, arr, min) { var n = Math.max(min, arr.length); for (var i = 0; i < n; i++) { put(r + i, c, i + 1); (arr[i] || []).forEach(function (v, j) { if (v !== '' && v != null) put(r + i, c + 1 + j, v.f ? v.v : v, v.f ? {f:v.f, m:1} : typeof v == 'number' ? {m:1} : {}); }); } return r + n - 1; }
+  C.merges = []; C.boxes = [];
+  function head(r, c, names, bg) { names.forEach(function (n, i) { put(r, c + i, n, {h:1, bg:bg, fg:'#FFFFFF'}); }); }
+  function title(r, c1, c2, text, bg, fg) { put(r, c1, text, {b:1, bg:bg, sz:20, fg:fg}); C.merges.push([r, c1, r + 2, c2]); }
+  function total(r, c, bg) { put(r, c, '', {bg:bg}); put(r + 1, c, 'TOTAL', {b:1, bg:bg}); }
+  function rows(r, c, arr, min, w, band) {   // w = number of columns, band = colour of every second row
+    var n = Math.max(min, arr.length);
+    for (var i = 0; i < n; i++) {
+      var a = arr[i] || [], bg = a.bg || (i % 2 ? K.white : band); put(r + i, c, i + 1, {bg:bg, b:1});
+      for (var j = 0; j < w - 1; j++) { var v = a[j]; put(r + i, c + 1 + j, v == null ? '' : v.f ? v.v : v, v && v.f ? {f:v.f, m:1, bg:bg} : typeof v == 'number' ? {m:1, bg:bg} : {bg:bg}); }
+    }
+    C.boxes.push([r - 1, c, r + n - 1, c + w - 1]); return r + n - 1;
+  }
+  function tint(a, bg) { a.bg = bg; return a; }
   function sum(col, a, b) { return 'SUM(' + col + a + ':' + col + b + ')'; }
   // sales
-  put(1, 2, 'SALES LEDGER', {b:1}); put(1, 8, 'CASH DIFFERENCE', {b:1}); put(4, 7, 'BALANCE', {b:1});
-  head(5, 3, ['NO', 'INVOICE', 'DESCRIPTION', 'CATEGORY', 'CUSTOMER', 'SHOP']);
+  title(1, 2, 7, 'SALES LEDGER', K.teal, '#FFFFFF'); put(1, 8, 'CASH', {b:1, bg:K.lilac}); put(2, 8, 'DIFFERENCE', {b:1, bg:K.lilac}); put(4, 7, 'BALANCE', {b:1, bg:K.pink});
+  head(5, 3, ['NO', 'INVOICE', 'DESCRIPTION', 'CATEGORY', 'CUSTOMER', 'SHOP'], K.teal);
   var sales = of('sale').map(function (e) { return [e.no, e.desc, e.cat, e.cust, +e.amount]; });
-  sales.push(['', 'LASTDAY CASH', '', '', {f:'A5', v:s.cash0}]);
-  of('cashin').forEach(function (e) { sales.push([e.no, e.desc, 'CASH IN', '', +e.amount]); });
-  own('cash', 1).forEach(function (e) { sales.push([e.no, lab(e), 'CASH IN', '', +e.amount]); });
-  var hEnd = rows(6, 3, sales, 15);
+  sales.push(tint(['', 'LASTDAY CASH', '', '', {f:'A5', v:s.cash0}], K.red));
+  of('cashin').forEach(function (e) { sales.push(tint([e.no, e.desc, 'CASH IN', '', +e.amount], K.orange)); });
+  own('cash', 1).forEach(function (e) { sales.push(tint([e.no, lab(e), 'CASH IN', '', +e.amount], K.orange)); });
+  var hEnd = rows(6, 3, sales, 15, 6, K.aqua);
   // recovery, then cash paid
-  put(1, 10, 'RECOVERY', {b:1}); put(2, 13, 'TOTAL', {b:1}); head(5, 10, ['NO', 'ENTRY NO', 'DESCRIPTION', 'AMOUNT']);
-  var mEnd = rows(6, 10, of('recovery').map(function (e) { return [e.no, e.desc, +e.amount]; }), 10), p = mEnd + 2;
-  put(p, 10, 'CASH PAID', {b:1}); put(p + 1, 13, 'TOTAL', {b:1}); head(p + 4, 10, ['NO', 'BILL ID', 'DESCRIPTION', 'AMOUNT']);
-  var paid = of('paid').map(function (e) { return [e.no, e.desc, +e.amount]; }); own('bank', -1).forEach(function (e) { paid.push([e.no, lab(e), +e.amount]); }); if (s.exp) paid.unshift(['', 'SHOP EXPENSE (AUTO)', s.exp]);
-  var pEnd = rows(p + 5, 10, paid, 12), pTot = 'M' + (p + 2);
+  title(1, 10, 12, 'RECOVERY', K.green); total(1, 13, K.lilac); head(5, 10, ['NO', 'ENTRY NO', 'DESCRIPTION', 'AMOUNT'], K.purple);
+  var mEnd = rows(6, 10, of('recovery').map(function (e) { return [e.no, e.desc, +e.amount]; }), 10, 4, K.pale), p = mEnd + 2;
+  title(p, 10, 12, 'CASH PAID', K.teal, '#FFFFFF'); total(p, 13, K.sky); head(p + 4, 10, ['NO', 'BILL ID', 'DESCRIPTION', 'AMOUNT'], K.teal);
+  var paid = of('paid').map(function (e) { return [e.no, e.desc, +e.amount]; }); own('bank', -1).forEach(function (e) { paid.push([e.no, lab(e), +e.amount]); }); if (s.exp) paid.unshift(tint(['', 'SHOP EXPENSE (AUTO)', s.exp], K.orange));
+  var pEnd = rows(p + 5, 10, paid, 12, 4, K.aqua), pTot = 'M' + (p + 2);
   // receipt, then remaining
-  put(1, 15, 'RECEIPT', {b:1}); put(2, 18, 'TOTAL', {b:1}); head(5, 15, ['NO', 'ENTRY NO', 'DESCRIPTION', 'AMOUNT']);
-  var rEnd = rows(6, 15, of('receipt').map(function (e) { return [e.no, e.desc, +e.amount]; }).concat(own('bank', 1).map(function (e) { return [e.no, lab(e), +e.amount]; })), 14), q = rEnd + 2;
-  put(q, 15, 'REMAINING', {b:1}); put(q + 1, 18, 'TOTAL', {b:1}); head(q + 4, 15, ['NO', 'ENTRY NO', 'DESCRIPTION', 'AMOUNT']);
+  title(1, 15, 17, 'RECEIPT', K.green); total(1, 18, K.lilac); head(5, 15, ['NO', 'ENTRY NO', 'DESCRIPTION', 'AMOUNT'], K.purple);
+  var rEnd = rows(6, 15, of('receipt').map(function (e) { return [e.no, e.desc, +e.amount]; }).concat(autoRec(list).map(function (e) { return [e.no, e.cust || e.desc, gotOf(e)]; }), own('bank', 1).map(function (e) { return [e.no, lab(e), +e.amount]; })), 14, 4, K.pale), q = rEnd + 2;
+  title(q, 15, 17, 'REMAINING', K.teal, '#FFFFFF'); total(q, 18, K.sky); head(q + 4, 15, ['NO', 'ENTRY NO', 'DESCRIPTION', 'AMOUNT'], K.teal);
   var rem = of('sale').filter(function (e) { return +e.rem > 0; }).map(function (e) { return [e.no, e.cust, +e.rem]; });
-  var qEnd = rows(q + 5, 15, rem, 8), qTot = 'R' + (q + 2);
+  var qEnd = rows(q + 5, 15, rem, 8, 4, K.aqua), qTot = 'R' + (q + 2);
   // cash that left the shop
-  put(1, 20, 'ONLINE PAYMENTS / EXPENSE', {b:1}); put(2, 23, 'TOTAL', {b:1}); head(5, 20, ['NO', 'ENTRY BY', 'DESCRIPTION', 'CASH']);
+  title(1, 20, 22, 'ONLINE PAYMENTS', K.pink); total(1, 23, K.lilac); head(5, 20, ['NO', 'ENTRY BY', 'DESCRIPTION', 'CASH'], K.purple);
   var out = of('expense').filter(function (e) { return !e.pocket; }).concat(of('byn'), of('direct')).map(function (e) { return [e.name, (e.type == 'byn' ? 'BY NADEEM ' : e.type == 'direct' ? 'BY CUSTOMER ' : e.dept ? e.dept.toUpperCase() + ': ' : '') + e.desc, +e.amount]; });
   own('cash', -1).forEach(function (e) { out.push([e.name, lab(e), +e.amount]); });
-  if (s.counted != null) out.push(['', 'NEXTDAY CASH', s.counted]);
-  var wEnd = rows(6, 20, out, 18);
+  if (s.counted != null) out.push(tint(['', 'NEXTDAY CASH', s.counted], K.lime));
+  var wEnd = rows(6, 20, out, 18, 4, K.pale);
   var pk = of('expense').filter(function (e) { return e.pocket; });
-  if (pk.length) { put(wEnd + 2, 20, 'PAID FROM OWN POCKET', {b:1}); rows(wEnd + 3, 20, pk.map(function (e) { return [e.name, e.desc + (e.cleared ? ' (PAID BACK)' : ''), +e.amount]; }), 1); }
+  if (pk.length) { put(wEnd + 2, 20, 'PAID FROM OWN POCKET', {b:1, bg:K.orange}); C.merges.push([wEnd + 2, 20, wEnd + 2, 23]); rows(wEnd + 3, 20, pk.map(function (e) { return [e.name, e.desc + (e.cleared ? ' (PAID BACK)' : ''), +e.amount]; }), 1, 4, K.pale); }
   // totals
-  var ex = {m:1, b:1};
-  function f(r, c, fx, v) { put(r, c, v, {f:fx, m:1, b:1}); }
-  put(1, 1, 'TOTAL SALES', {h:1}); f(2, 1, 'SUM(H6:H' + (5 + of('sale').length || 6) + ')', s.sales); if (!of('sale').length) { C.pop(); put(2, 1, 0, ex); }
-  put(4, 1, 'LASTDAY CASH', {h:1}); if (prev && prev.cash) f(5, 1, prev.cash, s.cash0); else put(5, 1, s.cash0, ex);
-  put(7, 1, 'NEXTDAY CASH', {h:1}); if (s.counted != null) put(8, 1, s.counted, ex); else f(8, 1, 'H3', s.expected);
-  f(3, 8, sum('H', 6, hEnd) + '-' + qTot + '+M3-W3', s.counted == null ? s.expected : -s.diff);
-  f(3, 13, sum('M', 6, mEnd), s.recovery); f(p + 2, 13, sum('M', p + 5, pEnd), s.paid + s.exp + s.bOut);
-  f(3, 18, sum('R', 6, rEnd), s.receipt + s.bIn); f(q + 2, 18, sum('R', q + 5, qEnd), s.rem);
-  f(3, 23, sum('W', 6, wEnd), s.exp + s.byn + s.direct + s.cOut + (s.counted || 0));
-  f(4, 8, (prev && prev.bank || s.bank0) + '+R3-' + pTot, s.bank);
+  function f(r, c, fx, v, bg, fg) { put(r, c, v, {f:fx, m:1, b:1, bg:bg, fg:fg}); }
+  function n(r, c, v, bg) { put(r, c, v, {m:1, b:1, bg:bg}); }
+  put(1, 1, 'TOTAL SALES', {b:1, bg:K.leaf}); if (of('sale').length) f(2, 1, 'SUM(H6:H' + (5 + of('sale').length) + ')', s.sales, K.lime); else n(2, 1, 0, K.lime);
+  put(4, 1, 'LASTDAY CASH', {b:1, bg:K.red, fg:'#FFFFFF'}); if (prev && prev.cash) f(5, 1, prev.cash, s.cash0, K.pink); else n(5, 1, s.cash0, K.pink);
+  put(7, 1, 'NEXTDAY CASH', {b:1, bg:K.leaf}); if (s.counted != null) n(8, 1, s.counted, K.lime); else f(8, 1, 'H3', s.expected, K.lime);
+  if (info) { put(10, 1, 'STATUS', {b:1, bg:K.purple, fg:'#FFFFFF'}); put(11, 1, info.status, {b:1, bg:info.status == 'FINAL' ? K.lime : info.lines.length ? K.ice : K.orange}); info.lines.forEach(function (x, i) { put(12 + i, 1, x, {bg:K.white}); }); }
+  f(3, 8, sum('H', 6, hEnd) + '-' + qTot + '+M3-W3', s.counted == null ? s.expected : -s.diff, K.ice, s.diff ? K.cost : K.leaf);
+  f(3, 13, sum('M', 6, mEnd), s.recovery, K.lilac, K.cost); f(p + 2, 13, sum('M', p + 5, pEnd), s.paid + s.exp + s.bOut, K.sky, K.cost);
+  f(3, 18, sum('R', 6, rEnd), s.recAll, K.lilac, K.cost); f(q + 2, 18, sum('R', q + 5, qEnd), s.rem, K.sky, K.cost);
+  f(3, 23, sum('W', 6, wEnd), s.exp + s.byn + s.direct + s.cOut + (s.counted || 0), K.lilac, K.cost);
+  f(4, 8, (prev && prev.bank || s.bank0) + '+R3-' + pTot, s.bank, K.pink);
   return C;
 }
-var SHEET_WIDTHS = [16,3,5,11,32,12,20,14,3,5,13,32,14,3,5,13,32,14,3,5,16,34,14];
+var SHEET_WIDTHS = [25,3,5,11,30,11,18,16,3,5,13,30,16,3,5,13,30,16,3,5,16,34,16];
+// 'NOT APPROVED', 'APPROVED BY NADEEM' or 'FINAL'. An approval counts only if nothing changed after it.
+function dayStatus(day, list, order, time) {
+  var last = Math.max.apply(null, [time(day.countAt)].concat(list.map(function (e) { return time(e.chg || e.at); }))), ok = day.ok || {};
+  var ids = Object.keys(ok).filter(function (i) { return day.locked || time(ok[i].at) >= last; }).sort(function (a, b) { return time(ok[a].at) - time(ok[b].at); });
+  return {status: day.locked ? 'FINAL' : ids.length ? 'APPROVED BY ' + ids.map(function (i) { return ok[i].name.toUpperCase(); }).join(', ') : 'NOT APPROVED', ids:ids};
+}
 var TYPE_NAMES = {sale:'Sale', recovery:'Recovery', expense:'Expense', receipt:'Receipt', paid:'Paid to supplier', byn:'By Nadeem (to bank)', direct:'By customer (to bank)', cashin:'Other cash in', custom:'Own section'};
 // ===== end shared part =====
 
@@ -273,6 +305,17 @@ const own=()=>Object.entries(LISTS.secs||{}).filter(([,s])=>!s.off),EFF=s=>[s.ca
 const SECS=()=>({...SEC,...Object.fromEntries(own().map(([id,s])=>['x_'+id,[s.name,s.i,s.c,EFF(s),['custom'],id]]))});
 const look=e=>{if(e.type!='custom')return TY[e.type]||['','','#123c69'];const s=LISTS.secs?.[e.sec]||{};return[e.secName||s.name||'Section',s.i||'tag',s.c||'#46566a']};
 let LISTS={products:[],suppliers:[],what:[],names:[],secs:{}};
+// ---- Double entries: same kind, same amount and same name or number, on the same day or up to 4 days before ----
+const DUP_DAYS=4,DUP_SMALL=1000;   // small expenses such as tea are only compared inside the same day
+const nm_=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim(),likeName=(a,b)=>{a=nm_(a);b=nm_(b);if(!a||!b||a==b||a.includes(b)||b.includes(a))return true;const w=x=>x.split(' ').filter(q=>q.length>2&&!/^\d+$/.test(q)),p=w(a),q=w(b),m=Math.min(p.length,q.length);return m>0&&p.filter(x=>q.includes(x)).length>=Math.max(1,m/2)};
+const gap=(a,b)=>Math.round((Date.parse(a+'T00:00Z')-Date.parse(b+'T00:00Z'))/864e5);
+const isDouble=(e,o)=>{if(o.void||o.payback||e.payback||e.type!=o.type||e.sec!=o.sec||Math.abs(e.amount-o.amount)>.01)return false;const g=Math.abs(gap(e.day,o.day));if(g>DUP_DAYS)return false;if(e.type=='expense'&&(g&&e.amount<DUP_SMALL||(e.dept||'')!=(o.dept||'')&&e.dept&&o.dept))return false;
+  if(e.no&&o.no&&e.type!='expense')return e.no==o.no&&(e.type!='sale'||likeName(e.desc,o.desc));return likeName(e.desc,o.desc)};
+const askDouble=(o,who)=>new Promise(ok=>{const d=sheet(`<div class="wz" style="--c:#a86200"><div class="wh"><span></span><span>Please check</span><span></span></div><h2>Is this a double entry?</h2><p style="text-align:center">This one is already saved:</p><div class="ck" style="margin-top:12px"><p class="cd">${esc(o.desc)}</p><p class="ca">${rs(o.amount)}</p><p>${esc(look(o)[0])}, ${o.day.split('-').reverse().join('/')}${o.at?.toMillis?' '+exact(o.at.toMillis()):''}<br>Entered by <b>${esc(who)}</b></p></div><button type="button" class="p big2" id="dn">Yes, do not save again</button><button type="button" class="big2" id="dy">No, it is a new one. Save it</button></div>`);$('#dn').onclick=()=>{unsheet();ok(false)};$('#dy').onclick=()=>ok(true)});
+// Shortcuts made by the admin: [{n:name,t:type or section id,dept,a:amount,c:category}]
+const quickList=can=>(LISTS.quick||[]).filter(q=>{const s=!TY[q.t];return(!s||own().some(([id])=>id==q.t))&&(!can||can.includes(q.t))});
+const quickPre=q=>{const s=!TY[q.t],o={type:s?'custom':q.t,desc:q.n,amount:q.a||0};if(s)o.sec=q.t;if(q.t=='expense')o.dept=q.dept||'';if(q.t=='sale')o.cat=q.c||'';return o};
+const quickTiles=can=>{const l=quickList(can);return l.length?`<h3>Shortcuts</h3><div class="qk">${l.map(q=>{const k=look(quickPre(q));return `<button type="button" data-qk="${(LISTS.quick||[]).indexOf(q)}" style="--c:${q.dept?dcol(q.dept):k[2]}">${ic(k[1],18)}<span>${esc(q.n)}${q.dept||q.a?`<small>${esc([q.dept,q.a?rs(q.a):''].filter(Boolean).join(', '))}</small>`:''}</span></button>`}).join('')}</div>`:''};
 // ---- remembers what was typed before (this phone at once, everyone after an admin opens the day) ----
 const MORE=['PRINTING PAPER','FILES','NET FEE','SUGAR','PUNCTURE','TYRE','OIL CHANGE','CAR WASH','SECURITY GUARD','LOADER RENT','MACHINE RENT','ELECTRICIAN','PLUMBER','CARPENTER','WELDING','BUS TICKET','PARCEL RETURN','BURGER','SANDWICH','KABAB','RICE','SABZI','MILK','WOOD','TAPE','CHANGE'];
 let MINE={};try{MINE=JSON.parse(localStorage.getItem('shop_words')||'{}')}catch{}
@@ -294,10 +337,11 @@ function pad(d,{v='',quick=[100,500,1000,5000],ok,zero}){
   d.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{s=String(Math.min(99999999,(+s||0)+ +b.dataset.q));show()});
   d.querySelector('#pok').onclick=()=>ok(+s||0);show()}
 // Step-by-step entry: mostly taps. types: allowed types.
-function wizard({types,pocketText,done,worker,sec}){
-  const pick=sec||'';if(sec)types=SECS()[sec][4];const o={_g:pick,_u:pick=='remain',type:types.length==1?types[0]:'',desc:'',amount:0,no:'',cat:'',cust:'',rem:0,pocket:false};if(sec&&SECS()[sec][5])o.sec=SECS()[sec][5];
+function wizard({types,pocketText,done,worker,sec,preset}){
+  const pick=sec||'';if(sec)types=SECS()[sec][4];const o={_g:pick,_u:pick=='remain',type:types.length==1?types[0]:'',desc:'',amount:0,no:'',cat:'',cust:'',rem:0,pocket:false};if(sec&&SECS()[sec][5])o.sec=SECS()[sec][5];if(preset)Object.assign(o,preset);
   const plan=()=>{const t=o.type,g=o._g,a=[...(types.length>3?['grp']:[]),...((g?SECS()[g]?.[4]:types.length>3?[]:types)?.length>1?['type']:[])];if(!t)return a;return a.concat({expense:['dept','what','amount',...(pocketText?['who']:[]),'check'],sale:['cat','product','amount',...(g=='remain'?[]:['full']),...(o._u?['rem','cust']:[]),'no','check'],recovery:['name','amount','no','check'],receipt:['name','amount','no','check'],paid:['supplier','amount','no','check'],byn:['amount','check'],direct:['name','amount','check'],cashin:['from','amount','check'],custom:['item','amount','check']}[t])};
-  let i=0;const next=()=>{i++;draw()},Q={grp:'Choose a category',dept:'Who is this expense for?',type:'What do you want to add?',what:'What was it for?',amount:o=>o.type=='sale'?'What is the price?':'How much?',who:'Who paid?',cat:'Which product?',product:'Choose the model',full:'Is it fully paid?',rem:'How much is still to pay?',cust:'Customer name',no:o=>({sale:'Invoice number',recovery:'Invoice number',receipt:'Receipt number',paid:'Bill number'})[o.type],name:'Customer name',supplier:'Pay to whom?',from:'Where did the cash come from?',item:'What is it for?',check:'Is this correct?'};
+  let i=0;if(preset){types=[o.type];const p=plan(),hit=p.findIndex(k=>!(['what','product','item','supplier','cat'].includes(k)||k=='dept'&&o.dept||k=='amount'&&o.amount&&o.type!='sale'));i=Math.max(0,hit)}
+  const next=()=>{i++;draw()},Q={grp:'Choose a category',dept:'Who is this expense for?',type:'What do you want to add?',what:'What was it for?',amount:o=>o.type=='sale'?'What is the price?':'How much?',who:'Who paid?',cat:'Which product?',product:'Choose the model',full:'Is it fully paid?',rem:'How much is still to pay?',cust:'Customer name',no:o=>({sale:'Invoice number',recovery:'Invoice number',receipt:'Receipt number',paid:'Bill number'})[o.type],name:'Customer name',supplier:'Pay to whom?',from:'Where did the cash come from?',item:'What is it for?',check:'Is this correct?'};
   function draw(){
     const st=plan(),k=st[i],col=look(o)[2],q=typeof Q[k]=='function'?Q[k](o):Q[k];
     const d=sheet(`<div class="wz" style="--c:${col}"><div class="wh"><button type="button" id="wb_" aria-label="Back">${ic('prev')}</button><span>${o.type?esc(look(o)[0]):'New entry'}</span><button type="button" id="fx" aria-label="Close">✕</button></div><div class="bar"><i style="width:${(i+1)/Math.max(st.length,3)*100}%"></i></div><h2>${q}</h2><div id="wbody"></div></div>`),b=$('#wbody');
@@ -320,7 +364,7 @@ function wizard({types,pocketText,done,worker,sec}){
     else if(k=='no')text('Number',o.no,v=>{o.no=v;next()},o.type!='receipt');
     else{b.innerHTML=`<div class="ck"><span class="ti">${ic(look(o)[1],34)}</span><p>${esc(look(o)[0])}</p><p class="cd">${esc(o.desc)}</p><p class="ca">${rs(o.amount)}</p>${o.dept?`<p>For <b>${esc(o.dept)}</b></p>`:''}${o.rem?`<p>Udhaar <b>${rs(o.rem)}</b>, ${esc(o.cust)}</p>`:''}${o.no?`<p>Number ${esc(o.no)}</p>`:''}${o.type=='expense'&&pocketText?`<p>${o.pocket?'From my own pocket':'From shop cash'}</p>`:''}</div>${worker?'<p class="mute" style="text-align:center">You cannot change it after saving.</p>':''}<button type="button" class="p big2" id="cy">${ic('check')} Save</button>`;
       $('#cy').onclick=async e=>{e.target.disabled=true;const{_u,_g,...v}=o;const good=await done(v);if(good!==false){if(KIND[o.type])remember(KIND[o.type],o.desc);if(o.cust)remember('names',o.cust)}if(good===false){unsheet();return}
-        sheet(`<div class="wz okk" style="--c:#15703f"><span class="tick2">${ic('check',56)}</span><h2>Saved</h2><p>${esc(o.desc)}, ${rs(o.amount)}</p><button type="button" class="p big2" id="fin">Done</button><button type="button" class="big2" id="ag">Add another</button></div>`);$('#fin').onclick=unsheet;$('#ag').onclick=()=>wizard({types,pocketText,done,worker,sec})}}
+        sheet(`<div class="wz okk" style="--c:#15703f"><span class="tick2">${ic('check',56)}</span><h2>Saved</h2><p>${esc(o.desc)}, ${rs(o.amount)}</p><button type="button" class="p big2" id="fin">Done</button><button type="button" class="big2" id="ag">Add another</button></div>`);$('#fin').onclick=unsheet;$('#ag').onclick=()=>wizard({types,pocketText,done,worker,sec,preset})}}
   }draw()}
 
 /* ============================== MONEY: shared ============================== */
@@ -363,10 +407,12 @@ function workerMoney(wid,W,day,after){
   if(wmStarted)return;wmStarted=true;const box=$('#we');box.hidden=false;let list=[],owed=[],locked=false,can=W.can||BASE;
   const paint=()=>{const debt=owed.reduce((a,e)=>a+e.amount,0);
     box.innerHTML=`${debt?`<div class="owe">${ic('pocket')}<span>The shop will pay you back<br><b>${rs(debt)}</b></span></div>`:''}<h2>${locked?'Today is closed':'Add an entry'}</h2>${locked?'<p>The admin closed today. Tell the admin if something is missing.</p>':`<div class="tiles t3">${BASE.filter(k=>can.includes(k)).map(k=>tile(k,...TY[k].slice(0,3))).join('')}${own().filter(([id])=>can.includes(id)).map(([id,s])=>tile('x_'+id,s.name,s.i,s.c)).join('')}</div>${can.length?'':'<p class="mute">The admin has not given you any section yet.</p>'}`}
-    <h3>My entries today (${list.length})</h3><div>${list.map(e=>`<div class="ent ${e.void?'gone':''}"><span class="ti sm" style="--c:${look(e)[2]}">${ic(look(e)[1],20)}</span><div><b>${esc(e.desc)}</b> ${dtag(e)}<br><span class="mute">${e.at?exact(tms(e.at)):'Saving…'}${e.pocket?`, own pocket${e.cleared?', paid back':''}`:''}${e.void?', removed by admin':e.editedAt?', changed by admin':''}</span></div><b>${rs(e.amount)}</b></div>`).join('')||'<p class="mute">Nothing added yet.</p>'}</div>`;
+    ${locked?'':quickTiles(can)}<h3>My entries today (${list.length})</h3><div>${list.map(e=>`<div class="ent ${e.void?'gone':''}"><span class="ti sm" style="--c:${look(e)[2]}">${ic(look(e)[1],20)}</span><div><b>${esc(e.desc)}</b> ${dtag(e)}<br><span class="mute">${e.at?exact(tms(e.at)):'Saving…'}${e.pocket?`, own pocket${e.cleared?', paid back':''}`:''}${e.void?', removed by admin':e.editedAt?', changed by admin':''}</span></div><b>${rs(e.amount)}</b></div>`).join('')||'<p class="mute">Nothing added yet.</p>'}</div>`;
     after?.();
-    box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>wizard({types:[b.dataset.v],sec:b.dataset.v.startsWith('x_')?b.dataset.v:'',pocketText:'My own pocket',worker:true,done:async o=>{
-      try{await slow(db_.collection('entries').add(newEntry(o,dateOf(now()),wid,W.name,'worker')));return true}catch(e){toast(e.code=='permission-denied'?'Not saved. The day may be closed, or your phone is no longer approved.':why(e));return false}}}))};
+    const saveW=async o=>{const t0={...o,day:dateOf(now())},dd=list.find(x=>isDouble(t0,x));if(dd&&!await askDouble(dd,W.name))return false;
+      try{await slow(db_.collection('entries').add(newEntry(o,dateOf(now()),wid,W.name,'worker')));return true}catch(e){toast(e.code=='permission-denied'?'Not saved. The day may be closed, or your phone is no longer approved.':why(e));return false}};
+    box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>wizard({types:[b.dataset.v],sec:b.dataset.v.startsWith('x_')?b.dataset.v:'',pocketText:'My own pocket',worker:true,done:saveW}));
+    box.querySelectorAll('[data-qk]').forEach(b=>b.onclick=()=>wizard({types:[],preset:quickPre(LISTS.quick[b.dataset.qk]),pocketText:'My own pocket',worker:true,done:saveW}))};
   paint();const er=()=>{box.hidden=true;wmStarted=false},q=db_.collection('entries').where('who','==',wid);
   q.where('day','==',day).onSnapshot(s=>{list=s.docs.map(d=>d.data()).sort((a,b)=>tms(b.at)-tms(a.at));paint()},er);
   q.where('pocket','==',true).where('cleared','==',false).onSnapshot(s=>{owed=s.docs.map(d=>d.data()).filter(e=>!e.void);paint()},er);
@@ -383,24 +429,43 @@ function moneyAdmin(A){            // A: {me, canEdit, members(), workers(), rep
   db_.doc('config/money').onSnapshot(s=>{if(!s.exists&&s.metadata.fromCache)return;got=1;M=s.data()||null;listen();A.repaint()},bad);
   // Opening cash and bank for a day: last saved total before it, then every day in between.
   async function opening(d){
-    const from=addDay(d,-62)>M.startDay?addDay(d,-62):M.startDay,near=addDay(d,-3)>M.startDay?addDay(d,-3):M.startDay,span=f=>f<d?E().where('day','>=',f).where('day','<',d).get().then(docs):Promise.resolve([]);
+    const from=addDay(d,-62)>M.startDay?addDay(d,-62):M.startDay,near=addDay(d,-DUP_DAYS)>M.startDay?addDay(d,-DUP_DAYS):M.startDay,span=f=>f<d?E().where('day','>=',f).where('day','<',d).get().then(docs):Promise.resolve([]);
     const[ds,nr]=await Promise.all([Y().where('day','>=',from).where('day','<',d).get().then(docs),span(near)]);                  // both at the same time
     const last=ds.filter(x=>x.locked&&x.sum).sort((a,b)=>b.day.localeCompare(a.day))[0];let cash=last?last.sum.cashEnd:M.cash,bank=last?last.sum.bank:M.bank,f=last?addDay(last.day,1):M.startDay;
     const es=f>=near?nr:await span(f),open=[];
     for(let x=f;x<d;x=addDay(x,1)){const dd=ds.find(y=>y.day==x),l=es.filter(e=>e.day==x);if(!dd&&!l.length)continue;const s=calcDay(l,dd?.count,cash,bank);cash=s.cashEnd;bank=s.bank;if(l.length&&!dd?.locked)open.push(x)}
-    return{cash,bank,open}}
+    return{cash,bank,open,near:nr}}
   // Days already seen stay in memory, so going back to them is instant. They are checked again in the background.
   const mem={},bs={};const sb=store.get('shop_base');if(sb)bs[sb.d]=sb.b;
-  async function rebase(){const d=day;if(!M||d<M.startDay){base=null;return}try{const b=await opening(d);bs[d]=b;if(d==dateOf(now()))store.set('shop_base',{d,b});if(d==day){base=b;A.repaint()}}catch(e){bad(e)}}
+  async function rebase(){const d=day;if(!M||d<M.startDay){base=null;return}try{const b=await opening(d);bs[d]=b;if(d==dateOf(now()))store.set('shop_base',{d,b:{cash:b.cash,bank:b.bank,open:b.open}});if(d==day){base=b;A.repaint()}}catch(e){bad(e)}}
   let pt;const ahead=()=>{clearTimeout(pt);pt=setTimeout(async()=>{const d=addDay(day,-1);if(!M||d<M.startDay||mem[d]?.e)return;try{const[e,y,b]=await Promise.all([E().where('day','==',d).get(),Y().where('day','==',d).get(),opening(d)]);mem[d]={e:docs(e).sort((a,b)=>tms(a.at)-tms(b.at)),D:docs(y)[0]||{}};bs[d]=b}catch{}},1200)};
   function listen(){un.forEach(f=>f());un=[];const d=day,k=mem[d]||(mem[d]={});ents=k.e||null;D=k.D||null;base=bs[d]||null;if(!M)return;
     un.push(E().where('day','==',d).onSnapshot(s=>{k.e=docs(s).sort((a,b)=>tms(a.at)-tms(b.at));if(d!=day)return;ents=k.e;A.repaint();learnDay()},bad),Y().where('day','==',d).onSnapshot(s=>{k.D=docs(s)[0]||{};if(d!=day)return;D=k.D;A.repaint()},bad));rebase();ahead()}
+  const shut=()=>!!D?.locked||!!(M?.closed&&day<=M.closed&&day!=M.reopened);
+  // ---- Changing a closed day: one admin asks, everyone in the approval list must allow it ----
+  let chg=[];db_.collection('changes').where('status','in',['wait','open']).onSnapshot(s=>{chg=docs(s);A.repaint()},()=>{});
+  const askChange=()=>{const d=sheet(`<div class="wz" style="--c:#a86200"><div class="wh"><span></span><span>${nice(day)}</span><button type="button" id="fx" aria-label="Close">✕</button></div><h2>Ask to change this day</h2><form class="stack"><label>What needs to be changed, and why?<textarea id="cq" rows="4" maxlength="200"></textarea></label><p class="mute">The day opens only when ${esc(seq().filter(a=>a.id!=A.me.uid).map(a=>a.name).join(' and '))||'the other admin'} allows it. The old record is kept.</p><button class="p big2">Send request</button></form></div>`),dd=day;
+    $('#fx').onclick=unsheet;d.querySelector('form').onsubmit=e=>{e.preventDefault();const r=$('#cq').value.trim();if(!r)return $('#cq').focus();unsheet();act(async()=>{if(M.reopened)throw Error(`Finish the change of ${M.reopened.slice(8)}/${M.reopened.slice(5,7)} first.`);const ids=seq().map(a=>a.id);if(!ids.includes(A.me.uid))throw Error('You are not in the approval list.');if(ids.length<2)throw Error('A second admin is needed to allow a change.');if(JSON.stringify(M.order||[])!=JSON.stringify(ids))await db_.doc('config/money').set({order:ids},{merge:true});
+      await db_.collection('changes').add({day:dd,reason:r,by:A.me.uid,byName:A.me.name,at:stamp(),status:'wait',ok:{[A.me.uid]:{name:A.me.name,at:stamp()}}})},'Request sent')}};
+  const allowChange=c=>act(async()=>{const lt=docs(await Y().where('day','>',c.day).get()).filter(x=>x.locked);
+    await db_.runTransaction(async x=>{const cr=db_.doc('changes/'+c.id),mr=db_.doc('config/money'),dr=db_.doc('days/'+c.day),cc=(await x.get(cr)).data(),mm=(await x.get(mr)).data(),dd=(await x.get(dr)).data();if(cc.status!='wait')return;if(mm.reopened)throw Error('Another day is already open for a change. Finish that one first.');
+      const ids=seq().map(a=>a.id),all=ids.length>1&&ids.every(i=>i==A.me.uid||cc.ok[i]);x.update(cr,{['ok.'+A.me.uid]:{name:A.me.name,at:stamp()},...(all?{status:'open'}:{})});
+      if(all&&dd?.locked){x.update(mr,{reopened:c.day,chgId:c.id});x.update(dr,{locked:false,ok:{},sum:null,chgId:c.id,upd:stamp()});lt.forEach(q=>x.update(db_.doc('days/'+q.id),{sum:null,chgId:c.id,upd:stamp()}))}})},'Allowed');
+  const refuse=c=>act(()=>db_.doc('changes/'+c.id).update({status:'refused',refusedBy:A.me.uid}),c.by==A.me.uid?'Request cancelled':'Not allowed');
+  const chgCard=c=>{const q=seq(),me=q.some(a=>a.id==A.me.uid)&&!c.ok[A.me.uid];return `<div class="card" style="box-shadow:0 0 0 3px #f0a018"><h3>${esc(c.byName)} asks to change ${c.day.split('-').reverse().join('/')}</h3><p style="margin:6px 0">${esc(c.reason)}</p>${q.map(a=>`<div class="ln"><span>${esc(a.name)}</span><b class="${c.ok[a.id]?'gr':'am'}">${c.ok[a.id]?'Allowed '+exact(tms(c.ok[a.id].at)):'Waiting'}</b></div>`).join('')}<div class="row w" style="margin-top:8px">${me?`<button class="g ok" data-ca="${c.id}">Allow the change</button>`:''}<button class="g bad" data-cr="${c.id}">${c.by==A.me.uid?'Cancel request':'Do not allow'}</button></div></div>`};
+  // Bank totals of the later closed days follow the change
+  const refill=async from=>{const last=M.closed;if(!last||last<=from)return;const R=await loadRange(from,last),b=db_.batch();let n=0;R.forEach(x=>{if(x.day>from&&x.d.locked&&!x.d.sum){b.update(db_.doc('days/'+x.day),{sum:x.s,upd:stamp()});n++}});if(n)await b.commit()};
+  // Days where the ones before me have approved and I have not
+  let openDays=[],hopen='';Y().where('locked','==',false).onSnapshot(s=>{openDays=docs(s);A.repaint()},()=>{});
+  const todo=()=>{const q=seq(),i=q.findIndex(a=>a.id==A.me.uid);return i<1?[]:openDays.filter(d=>d.day!=day&&!d.ok?.[A.me.uid]&&q.slice(0,i).every(a=>d.ok?.[a.id])).map(d=>d.day).sort()};
   const sums=()=>calcDay(ents,D.count,base.cash,base.bank);
+  // Who approves, in order. The owner is first unless the list in People says otherwise. Everyone in the list must approve.
+  const seq=()=>{const a=adm(),o=M?.order||[],off=M?.skip||[],rest=a.filter(x=>!o.includes(x.id)&&!off.includes(x.id)).sort((x,y)=>(y.role=='owner')-(x.role=='owner')||tms(x.createdAt)-tms(y.createdAt));return[...o.map(id=>a.find(x=>x.id==id)).filter(Boolean),...rest]};
   // An approval counts only if nothing changed after it.
   const valid=(dd,es)=>{const t=Math.max(tms(dd.countAt),...es.map(e=>tms(e.chg||e.at)));return Object.entries(dd.ok||{}).filter(([,o])=>tms(o.at)>=t).map(([k,o])=>({id:k,at:tms(o.at)}))};
   const ensure=async d=>{const r=db_.doc('days/'+d);if(!(await r.get()).exists)await r.set({day:d,count:null,countAt:null,countBy:'',ok:{},locked:false,sum:null,upd:stamp()})};
   // Later days start from this day, so their saved totals must be worked out again.
-  async function later(d){const q=docs(await Y().where('day','>',d).get()).filter(x=>x.sum);if(q.length){const b=db_.batch();q.forEach(x=>b.update(db_.doc('days/'+x.id),{sum:null,upd:stamp()}));await b.commit()}}
+  async function later(d){const q=docs(await Y().where('day','>',d).get()).filter(x=>x.sum&&!x.locked);if(q.length){const b=db_.batch();q.forEach(x=>b.update(db_.doc('days/'+x.id),{sum:null,upd:stamp()}));await b.commit()}}
   const act=async(f,m='Saved')=>{try{await slow(f());if(m)toast(m);A.repaint(1);rebase()}catch(e){bad(e)}};
   const hist=(b,id,from,to)=>b.set(db_.collection('log').doc(),{rec:id,by:A.me.email,at:stamp(),what:'entry',from,to});
   const brief=e=>`${e.desc}, ${rs(e.amount)}${e.rem?`, udhaar ${rs(e.rem)}`:''}${e.no?`, no ${e.no}`:''}${e.pocket?', own pocket':''}`;
@@ -411,21 +476,21 @@ function moneyAdmin(A){            // A: {me, canEdit, members(), workers(), rep
     const fresh=k=>[...new Set(L[k])].filter(x=>!(LISTS[k]||[]).includes(x)&&!(LISTS.hide||[]).includes(x)),np=L.products.filter(p=>{const o=LISTS.products.find(x=>x.n==p.n);return !(LISTS.hide||[]).includes(p.n)&&(!o||day==dateOf(now())&&o.p!=p.p&&L.products.filter(x=>x.n==p.n).at(-1)==p)});
     if(!np.length&&!['suppliers','what','names'].some(k=>fresh(k).length))return;
     try{await db_.runTransaction(async x=>{const r=db_.doc('config/lists'),c=(await x.get(r)).data()||{},o={...c};['suppliers','what','names'].forEach(k=>o[k]=[...new Set([...(c[k]||[]),...fresh(k)])].slice(k=='names'?-1500:-400));o.products=[...(c.products||[]).filter(p=>!np.some(q=>q.n==p.n)),...new Map(np.map(p=>[p.n,p])).values()].slice(-600);x.set(r,o)})}catch{}},1500)};
-  const quick=o=>new Promise(async ok=>{try{if(await dupe(o))return ok(false);await slow(E().add(newEntry(o,day,A.me.uid,A.me.name,'admin')));ok(true);await later(day);rebase()}catch(e){bad(e);ok(false)}});
+  const quick=o=>new Promise(async ok=>{try{if(await dupe(o))return ok(false);const t0={...o,day},dd=[...(ents||[]),...(base?.near||[])].find(x=>isDouble(t0,x));if(dd){if(!await askDouble(dd,nm(dd.who,dd.name)))return ok(false);o={...o,dupOk:true}}await slow(E().add(newEntry(o,day,A.me.uid,A.me.name,'admin')));ok(true);await later(day);rebase()}catch(e){bad(e);ok(false)}});
   const add=(o,extra={})=>act(async()=>{if(await dupe(o))throw Error(`Receipt number ${o.no} is already used.`);await E().add({...newEntry(o,day,A.me.uid,A.me.name,'admin'),...extra});await later(day)});
   const ALL=['expense','sale','recovery','receipt','paid','byn','direct','cashin'];
   function detail(e){
-    const d=$('#dlg'),lock=D.locked;d.className='';
+    const d=$('#dlg'),lock=shut();d.className='';
     d.innerHTML=`<div class="stack"><h2>${esc(e.desc)}</h2><p style="font-size:26px;font-weight:700">${rs(e.amount)}</p><p>${esc(look(e)[0])}${e.dept?' for '+esc(e.dept):''}${e.type=='custom'?` (${EFF(e)})`:''}${e.cat?', '+esc(e.cat):''}${e.no?', no '+esc(e.no):''}${e.rem?`<br>Udhaar ${rs(e.rem)}, ${esc(e.cust)}`:''}${e.pocket?`<br>Paid from own pocket. ${e.cleared?`Paid back ${when(tms(e.clearAt))} by ${esc(nm(e.clearBy))}, ${e.clearHow=='till'?'from shop cash':'outside shop cash'}`:'Not paid back yet'}`:''}</p>
-    <p class="mute">Entered by <b>${esc(nm(e.who,e.name))}</b><br>${when(tms(e.at))}${e.editedAt?`<br>Edited by <b>${esc(nm(e.editedBy))}</b><br>${when(tms(e.editedAt))}`:''}</p>${lock?'<p class="mute">This day is closed. Reopen it to change this entry.</p>':`<div class="row w"><button class="p g" id="de">Edit</button><button class="g bad" id="dv">${e.void?'Restore':'Remove'}</button></div>`}<button style="width:100%" id="dx">Close</button><div class="mute" id="dh"></div></div>`;
+    <p class="mute">Entered by <b>${esc(nm(e.who,e.name))}</b><br>${when(tms(e.at))}${e.editedAt?`<br>Edited by <b>${esc(nm(e.editedBy))}</b><br>${when(tms(e.editedAt))}`:''}</p>${lock?'<p class="mute">This day is closed. To change something, tap Ask to change this day on the Daily page.</p>':`<div class="row w"><button class="p g" id="de">Edit</button><button class="g bad" id="dv">${e.void?'Restore':'Remove'}</button></div>`}<button style="width:100%" id="dx">Close</button><div class="mute" id="dh"></div></div>`;
     $('#dx').onclick=()=>d.close();
     const put=async o=>act(async()=>{if(await dupe({...e,...o},e.id))throw Error('This receipt number is already used.');const b=db_.batch(),ch={...o,editedBy:A.me.uid,editedAt:stamp(),chg:stamp(),upd:stamp()};b.update(db_.doc('entries/'+e.id),ch);hist(b,e.id,brief(e)+(e.void?' (removed)':''),brief({...e,...o})+((o.void??e.void)?' (removed)':''));await b.commit();await later(e.day)});
     if(!lock){$('#de').onclick=()=>entryForm({types:ALL.includes(e.type)&&!e.cleared&&!e.payback?ALL:[e.type],type:e.type,values:e,title:'Edit entry',pocketText:e.kind=='worker'&&!e.cleared?nm(e.who,e.name)+"'s pocket":'',done:o=>put(e.cleared||e.kind!='worker'?{...o,pocket:e.pocket}:o)});$('#dv').onclick=()=>{if(e.payback||e.cleared)return toast('This is linked to a pocket payment. Edit the amount instead.');d.close();put({void:!e.void})}}
     if(!d.open)d.showModal();
     db_.collection('log').where('rec','==',e.id).get().then(q=>{const h=$('#dh');if(h)h.innerHTML=q.docs.map(x=>x.data()).filter(x=>x.what=='entry').sort((a,b)=>tms(b.at)-tms(a.at)).map(l=>`<p>${when(tms(l.at))}, ${esc(A.members().find(m=>m.email==l.by)?.name||l.by)}:<br>${esc(l.from)} → ${esc(l.to)}</p>`).join('')}).catch(()=>{})}
-  const row=e=>`<button class="ent ${e.void?'gone':''}" data-e="${esc(e.id)}"><span class="ti sm" style="--c:${look(e)[2]}">${ic(look(e)[1],20)}${av(nm(e.who,e.name),22)}</span><div><b>${esc(e.desc)}</b> ${dtag(e)}${e.cat?` <span class="mute">${esc(e.cat)}</span>`:''}${e.no?` <span class="mute">#${esc(e.no)}</span>`:''}<br><span class="mute">${esc(nm(e.who,e.name))}, ${e.at?exact(tms(e.at)):''}${e.rem?`<br>Udhaar ${rs(e.rem)}, ${esc(e.cust)}`:''}${e.pocket?`<br>Own pocket, ${e.cleared?'paid back':'not paid back'}`:''}${e.editedAt?`<br><span class="ed">${e.void?'Removed':'Edited'} by ${esc(nm(e.editedBy))}, ${when(tms(e.editedAt))}</span>`:''}</span></div><b>${rs(e.amount)}</b></button>`;
+  const row=e=>`<button class="ent ${e.void?'gone':''}" data-e="${esc(e.id)}"><span class="ti sm" style="--c:${look(e)[2]}">${ic(look(e)[1],20)}${av(nm(e.who,e.name),22)}</span><div><b>${esc(e.desc)}</b> ${dtag(e)}${e.cat?` <span class="mute">${esc(e.cat)}</span>`:''}${e.no?` <span class="mute">#${esc(e.no)}</span>`:''}<br><span class="mute">${esc(nm(e.who,e.name))}${e.src?' from Excel':''}, ${e.at?exact(tms(e.at)):''}${e.rem?`<br>Udhaar ${rs(e.rem)}, ${esc(e.cust)}`:''}${e.pocket?`<br>Own pocket, ${e.cleared?'paid back':'not paid back'}`:''}${e.editedAt?`<br><span class="ed">${e.void?'Removed':'Edited'} by ${esc(nm(e.editedBy))}, ${when(tms(e.editedAt))}</span>`:''}</span></div><b>${rs(e.amount)}</b></button>`;
   const setup=m=>{m.innerHTML=`<form class="card stack"><h2>${M?'Starting balance':'Start your daily book'}</h2><p class="mute">Choose the first day you will use the app. Copy both amounts from your Excel sheet as they were at the start of that day.</p><label>First day<input type="date" id="sd" value="${M?.startDay||day}" required></label><label>Cash in shop at the start (Last day)<input id="sc" inputmode="decimal" value="${M?.cash??''}" required></label><label>Balance in bank at the start (BALANCE)<input id="sb" inputmode="decimal" value="${M?.bank??''}" required></label><button class="p w">Save</button></form>`;
-    m.querySelector('form').onsubmit=e=>{e.preventDefault();const n=x=>+$(x).value.replace(/[, ]/g,'');if(isNaN(n('#sc'))||isNaN(n('#sb')))return toast('Write amounts in numbers');document.activeElement.blur();const o={startDay:$('#sd').value,cash:n('#sc'),bank:n('#sb')};act(async()=>{await db_.doc('config/money').set(o);await later(addDay(o.startDay,-1))})}};
+    m.querySelector('form').onsubmit=e=>{e.preventDefault();const n=x=>+$(x).value.replace(/[, ]/g,'');if(isNaN(n('#sc'))||isNaN(n('#sb')))return toast('Write amounts in numbers');document.activeElement.blur();const o={startDay:$('#sd').value,cash:n('#sc'),bank:n('#sb')};if(M?.closed)return toast('Days are already closed, so this cannot be changed.');act(async()=>{await db_.doc('config/money').set(o,{merge:true});await later(addDay(o.startDay,-1))})}};
   const V={};
   // Count notes by tapping
   function counter(cur){
@@ -447,57 +512,78 @@ function moneyAdmin(A){            // A: {me, canEdit, members(), workers(), rep
     const nav=`<div class="row"><button id="pv" aria-label="Previous day" ${day<=M.startDay?'disabled':''}>‹</button><input class="g" id="dt" type="date" aria-label="Date" value="${day}" min="${M.startDay}" max="${t}"><button id="nx" aria-label="Next day" ${day>=t?'disabled':''}>›</button></div><h2>${nice(day)}</h2>`;
     const bind=()=>{const g=d=>{if(!d||d<M.startDay||d>t)return;day=d;fa=false;listen();A.repaint()};$('#pv').onclick=()=>g(addDay(day,-1));$('#nx').onclick=()=>g(addDay(day,1));$('#dt').onchange=e=>g(e.target.value)};
     if(!ents||!D||!base){m.innerHTML=nav+'<p>Loading…</p>';return bind()}
-    const s=sums(),ok=valid(D,ents),L=D.locked,mine=ok.find(o=>o.id==A.me.uid),live=ents.filter(e=>!e.void),amt=k=>live.filter(e=>e.type==k);
+    const s=sums(),ok=valid(D,ents),L=shut(),mine=ok.find(o=>o.id==A.me.uid),live=ents.filter(e=>!e.void),amt=k=>live.filter(e=>e.type==k);
     const good=s.diff===0,st=s.diff==null?['wait','Count the cash']:good?[L?'ok':'ok',L?'Day closed. Cash matches.':'Cash matches']:['no',s.diff<0?`Cash is short by ${rs(-s.diff)}`:`Cash is extra by ${rs(s.diff)}`];
     if(fa&&L)return fast(m);
     const line=(a,b,c='')=>`<div class="ln"><span>${a}</span><b>${c}${rs(b)}</b></div>`;
     const need=live.filter(e=>(e.type=='sale'&&e.amount-e.rem>0||e.type=='recovery')&&!live.some(r=>r.ref==e.id));
-    const AD=adm(),names=AD.map(a=>{const o=ok.find(x=>x.id==a.id),was=D.ok?.[a.id];return `<div class="ln"><span>${esc(a.name)}</span><b class="${o?'gr':'am'}">${o?'Approved '+exact(o.at):was?'Changed, approve again':'Waiting'}</b></div>`}).join('');
+    const AD=seq(),names=AD.map(a=>{const o=ok.find(x=>x.id==a.id),was=D.ok?.[a.id];return `<div class="ln"><span>${esc(a.name)}</span><b class="${o?'gr':'am'}">${o?'Approved '+exact(o.at):was?'Changed, approve again':'Waiting'}</b></div>`}).join('');
+    const turn=AD.findIndex(a=>a.id==A.me.uid),wait1=AD.slice(0,Math.max(0,turn)).find(a=>!ok.some(o=>o.id==a.id));
+    const dbl=L?[]:live.filter(e=>!e.dupOk&&!e.payback).map(e=>[e,[...live,...(base.near||[])].find(o=>o.id!=e.id&&(o.day<e.day||tms(o.at)<tms(e.at)||tms(o.at)==tms(e.at)&&o.id<e.id&&!o.dupOk)&&isDouble(e,o))]).filter(x=>x[1]);
     const step=(ok2,t,sub)=>`<div class="stp ${ok2?'y':''}"><span>${ok2?ic('check',18):''}</span><b>${esc(t)}</b><small>${esc(sub)}</small></div>`;
     const inSec={ledger:e=>['sale','cashin'].includes(e.type),recovery:e=>e.type=='recovery',paid:e=>e.type=='paid',receipt:e=>e.type=='receipt',remain:e=>e.type=='sale'&&e.rem>0,online:e=>['expense','byn','direct'].includes(e.type),...Object.fromEntries(own().map(([id])=>['x_'+id,e=>e.sec==id]))},
-      secSum=k=>live.filter(inSec[k]).reduce((a,e)=>a+(k=='remain'?e.rem:e.type=='expense'&&e.pocket?0:e.amount),0),shown=ents.slice().reverse();
+      secSum=k=>live.filter(inSec[k]).reduce((a,e)=>a+(k=='remain'?e.rem:e.type=='expense'&&e.pocket?0:e.amount),k=='receipt'?s.auto:0),shown=ents.slice().reverse();
     if(sec&&!SECS()[sec])sec='';
     if(sec){const S_=SECS()[sec],l=shown.filter(inSec[sec]);
-      m.innerHTML=`<button id="bk">${ic('prev')}Daily</button><div class="hero" style="background:${S_[2]}"><p>${esc(S_[0])}</p><b>${rs(secSum(sec))}</b><small>${nice(day)}, ${l.filter(e=>!e.void).length} entries</small></div>${L?'':`<button class="p big2 w" id="as" style="background:${S_[2]};border-color:${S_[2]}">${ic('plus')}Add to ${esc(S_[0])}</button>`}${sec=='online'&&s.pocket?`<p class="mute">${rs(s.pocket)} paid from own pocket is not in this total.</p>`:''}${sec=='online'?deptCard(l):''}<div class="card">${l.map(row).join('')||'<p class="mute">Nothing here yet.</p>'}</div>`;
+      m.innerHTML=`<button id="bk">${ic('prev')}Daily</button><div class="hero" style="background:${S_[2]}"><p>${esc(S_[0])}</p><b>${rs(secSum(sec))}</b><small>${nice(day)}, ${l.filter(e=>!e.void).length} entries</small></div>${L?'':`<button class="p big2 w" id="as" style="background:${S_[2]};border-color:${S_[2]}">${ic('plus')}Add to ${esc(S_[0])}</button>`}${sec=='online'&&s.pocket?`<p class="mute">${rs(s.pocket)} paid from own pocket is not in this total.</p>`:''}${sec=='online'?deptCard(l):''}${sec=='receipt'&&s.auto?`<div class="card"><div class="ln"><h3>Counted automatically</h3><b>${rs(s.auto)}</b></div><p class="mute">Money from today's sales and recovery. Do not add it again.</p>${autoRec(ents).map(e=>`<div class="ln"><span>${esc(e.cust||e.desc)}<br><span class="mute">${TY[e.type][0]}, ${esc(nm(e.who,e.name))}</span></span><b>${rs(gotOf(e))}</b></div>`).join('')}</div>`:''}<div class="card">${l.map(row).join('')||'<p class="mute">Nothing here yet.</p>'}</div>`;
       $('#bk').onclick=()=>{sec='';A.repaint(1);scrollTo(0,0)};if($('#as'))$('#as').onclick=()=>wizard({types:[],sec,done:quick});
       m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>detail(ents.find(e=>e.id==b.dataset.e)));return}
-    m.innerHTML=nav+`<div class="hero ${st[0]}"><p>${st[1]}</p><b>${rs(s.expected)}</b><small>should be in the shop</small>${s.counted!=null?`<div class="h2"><span>Counted<br><b>${rs(s.counted)}</b></span><span>Bank balance<br><b>${rs(s.bank)}</b></span></div>`:`<div class="h2"><span>Last day cash<br><b>${rs(s.cash0)}</b></span><span>Bank balance<br><b>${rs(s.bank)}</b></span></div>`}</div>
+    m.innerHTML=nav+`<div class="hero ${st[0]}"><p>${st[1]}</p><b>${rs(s.expected)}</b><small>should be in the shop</small>${s.counted!=null?`<div class="h2"><span>Counted<br><b>${rs(s.counted)}</b></span><span>Bank balance<br><b>${rs(s.bank)}</b></span></div>`:`<div class="h2"><span>Cash in hand<br><b>${rs(s.cash0)}</b></span><span>Bank balance<br><b>${rs(s.bank)}</b></span></div>`}</div>
     <div class="steps">${step(s.counted!=null,'Cash counted',s.counted!=null?nm(D.countBy):'Waiting')}${AD.map(x=>{const q=ok.find(y=>y.id==x.id);return step(!!q,x.name,q?'Approved '+t12(minOf(q.at)):D.ok?.[x.id]?'Changed, approve again':'Waiting')}).join('')}</div>
+    ${chg.filter(c=>c.status=='wait').map(chgCard).join('')}${!L&&M.reopened==day?`<div class="warn">${ic('pen')}<span><b>Open for a change:</b> ${esc(chg.find(c=>c.day==day&&c.status=='open')?.reason||'')}<br>Make the change, then every admin approves the day again.${M.closed>day?' The counted cash stays the same, because later days are already closed.':''}</span></div>`:''}${M.reopened&&M.reopened!=day?`<div class="warn">${ic('pen')}<span>Open for a change: <a href="#admin" data-g="${M.reopened}">${+M.reopened.slice(8)}/${M.reopened.slice(5,7)}</a></span></div>`:''}
+    ${todo().length?`<div class="warn" style="background:var(--okb);color:var(--ok)">${ic('check')}<span><b>Your turn to approve:</b> ${todo().map(d=>`<a href="#admin" data-g="${d}">${+d.slice(8)}/${d.slice(5,7)}</a>`).join(', ')}</span></div>`:''}
     ${base.open.length?`<div class="warn">${ic('cal')}<span>Earlier days not closed: ${base.open.map(d=>`<a href="#admin" data-g="${d}">${+d.slice(8)}/${d.slice(5,7)}</a>`).join(', ')}</span></div>`:''}
-    ${L?`<div class="acts"><button class="p" id="fg">${ic('share')}FastAccounts list</button><button class="w" id="ro">${ic('back')}Reopen day</button></div>`:`<div class="acts w"><button class="p" id="ad">${ic('plus')}Add entry</button><button id="cn_">${ic('cash')}Count cash</button></div>
-    ${A.canEdit?(mine?'<p class="mute" style="text-align:center">You approved this day. It closes when another admin approves.</p>':`<button class="ok big2" id="ap" ${good?'':'disabled'}>${ic('check')}Approve this day</button>${good?'':`<p class="mute" style="text-align:center">${s.diff==null?'Count the cash first, then approve.':'You can approve when the cash matches.'}</p>`}`):''}`}
+    ${dbl.length?`<div class="card" style="box-shadow:0 0 0 3px #f0a018"><h3>Double entry? Please check (${dbl.length})</h3>${dbl.map(([e,o])=>`<div class="dbl"><div class="ln"><span><b>${esc(e.desc)}</b> ${dtag(e)}<br><span class="mute">${esc(nm(e.who,e.name))}, ${exact(tms(e.at))}</span></span><b>${rs(e.amount)}</b></div><p class="mute">Same as ${esc(o.desc)}, ${o.day==e.day?'today':o.day.split('-').reverse().join('/')} ${exact(tms(o.at))}, by ${esc(nm(o.who,o.name))}</p><div class="row w"><button class="g bad" data-dd="${esc(e.id)}">Double, remove it</button><button class="g" data-dk="${esc(e.id)}">Not double, keep</button></div></div>`).join('')}</div>`:''}
+    ${L?`<div class="acts"><button class="p" id="fg">${ic('share')}FastAccounts list</button><button id="hr">${ic('book')}History record</button></div>${D.locked&&A.canEdit?(chg.some(c=>c.day==day&&c.status=='wait')?'':`<button class="big2 w" id="qc">${ic('pen')}Ask to change this day</button>`):''}<p class="mute" style="text-align:center">This day is final. It changes only when every admin allows it.</p>`:`<div class="acts w"><button class="p" id="ad">${ic('plus')}Add entry</button>${M.closed>day?'':`<button id="cn_">${ic('cash')}Count cash</button>`}</div>
+    ${!A.canEdit?'':turn<0?'<p class="mute" style="text-align:center">You are not in the approval list. See More, then People.</p>':mine?`<p class="mute" style="text-align:center">You approved this day.${AD.length<2?' Add a second admin in More, then People. A day needs two approvals.':` Now waiting for ${esc(AD.filter(a=>!ok.some(o=>o.id==a.id)).map(a=>a.name).join(', '))}.`}</p>`:`<button class="ok big2" id="ap" ${good&&!wait1&&!dbl.length?'':'disabled'}>${ic('check')}Check and approve</button>${wait1?`<p class="mute" style="text-align:center">${esc(wait1.name)} approves first. Then it is your turn.</p>`:good&&dbl.length?'<p class="mute" style="text-align:center">Check the double entries first.</p>':good?'':`<p class="mute" style="text-align:center">${s.diff==null?'Count the cash first, then approve.':'You can approve when the cash matches.'}</p>`}`}<button class="big2 w" id="xi">${ic('down')}Add from Excel</button><div class="w">${quickTiles()}</div>`}
     ${!L&&s.diff?`<button id="df" class="w big2">Cannot find it? Record ${rs(Math.abs(s.diff))} as ${s.diff<0?'short':'extra'}</button>`:''}
     <div class="secs">${Object.entries(SECS()).map(([k,v])=>`<button data-k="${k}" style="--c:${v[2]}"><span class="ti sm">${ic(v[1],20)}</span><span><b>${esc(v[0])}</b><small>${(n=>n+(n==1?' entry':' entries'))(live.filter(inSec[k]).length)}</small></span><strong>${rs(secSum(k))}</strong></button>`).join('')}</div>
     ${deptCard(ents)}${whoCard(ents)}
     <details class="card"><summary>How this is calculated</summary>${line('Last day cash',s.cash0)}${line('Sales',s.sales,'+ ')}${line('Udhaar (not paid)',s.rem,'− ')}${line('Recovery',s.recovery,'+ ')}${s.cashin?line('Other cash in',s.cashin,'+ '):''}${s.cIn?line('Own sections, added',s.cIn,'+ '):''}${s.cOut?line('Own sections, taken',s.cOut,'− '):''}${line('Shop expenses',s.exp,'− ')}${line('By Nadeem, to bank',s.byn,'− ')}${line('By customer, to bank',s.direct,'− ')}<div class="ln tot"><span>Should be in shop</span><b>${rs(s.expected)}</b></div>
-    <h3 style="margin-top:16px">Bank balance</h3>${line('Before today',s.bank0)}${line('Receipts',s.receipt,'+ ')}${line('Paid to suppliers',s.paid,'− ')}${s.bIn?line('Own sections, added',s.bIn,'+ '):''}${s.bOut?line('Own sections, taken',s.bOut,'− '):''}${line('Shop expenses',s.exp,'− ')}<div class="ln tot"><span>Balance now</span><b>${rs(s.bank)}</b></div></details>
-    ${need.length&&!L?`<details class="card w"><summary>No receipt made yet (${need.length})</summary>${need.map(e=>`<div class="ln"><span>${esc(e.cust||e.desc)}<br><span class="mute">${rs(e.amount-(e.rem||0))}</span></span><button data-r="${esc(e.id)}">Make receipt</button></div>`).join('')}</details>`:''}
+    <h3 style="margin-top:16px">Bank balance</h3>${line('Before today',s.bank0)}${line('Received from sales and recovery',s.auto,'+ ')}${line('Other receipts',s.receipt,'+ ')}${line('Paid to suppliers',s.paid,'− ')}${s.bIn?line('Own sections, added',s.bIn,'+ '):''}${s.bOut?line('Own sections, taken',s.bOut,'− '):''}${line('Shop expenses',s.exp,'− ')}<div class="ln tot"><span>Balance now</span><b>${rs(s.bank)}</b></div></details>
+    ${need.length&&!L?`<details class="card w"><summary>Receipt numbers, optional (${need.length})</summary><p class="mute">This money is already counted. Add a number only if you need it for FastAccounts.</p>${need.map(e=>`<div class="ln"><span>${esc(e.cust||e.desc)}<br><span class="mute">${rs(e.amount-(e.rem||0))}</span></span><button data-r="${esc(e.id)}">Add number</button></div>`).join('')}</details>`:''}
     <div class="card"><h3>All entries (${live.length})</h3>${shown.map(row).join('')||'<p class="mute">No entries for this day yet.</p>'}</div>
     <div class="acts"><button id="xd">${ic('down')}Excel</button><button id="sh">${ic('share')}Send summary</button></div>`;
     m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sec=b.dataset.k;A.repaint(1);scrollTo(0,0)});
     bind();m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>detail(ents.find(e=>e.id==b.dataset.e)));m.querySelectorAll('[data-g]').forEach(b=>b.onclick=e=>{e.preventDefault();day=b.dataset.g;listen();A.repaint()});
-    m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const e=ents.find(x=>x.id==b.dataset.r);entryForm({types:['receipt'],values:{desc:e.type=='sale'?e.cust||'':e.desc,amount:e.amount-(e.rem||0)},title:'Make receipt',done:o=>add(o,{ref:e.id})})});
+    m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const e=ents.find(x=>x.id==b.dataset.r);entryForm({types:['receipt'],values:{desc:e.type=='sale'?e.cust||'':e.desc,amount:e.amount-(e.rem||0)},title:'Receipt number',done:o=>add(o,{ref:e.id})})});
     const on=(q,f)=>{const x=$(q);if(x)x.onclick=f};
     on('#ad',()=>wizard({types:ALL,done:quick}));on('#cn_',()=>counter(s.counted));
     on('#sh',()=>A.share('',`${nice(day)}\nSales: ${rs(s.sales)}\nUdhaar: ${rs(s.rem)}\nRecovery: ${rs(s.recovery)}\nExpenses: ${rs(s.spent)}\nCash in shop: ${rs(s.cashEnd)}\nBank balance: ${rs(s.bank)}\n${L?'Day closed and approved':'Not closed yet'}`));on('#fg',()=>{fa=true;A.repaint()});on('#xd',()=>excelDays([day],`daily-${day}`).catch(bad));
     on('#df',()=>{const x=s.diff;add({type:x<0?'expense':'cashin',desc:x<0?'CASH SHORT':'CASH EXTRA',amount:Math.abs(x),no:'',cat:'',cust:'',rem:0,pocket:false,...(x<0?{dept:DEPT()[0]}:{})})});
-    on('#ap',e=>{e.target.disabled=true;act(async()=>{await ensure(day);const d=day,r=db_.doc('days/'+d);
-      const es=docs(await E().where('day','==',d).get({source:'server'})),b=await opening(d);
-      await db_.runTransaction(async x=>{const dd=(await x.get(r)).data(),z=calcDay(es,dd.count,b.cash,b.bank);if(dd.locked)return;if(z.diff!==0)throw Error('The cash changed. Check the day again.');
-        const others=valid(dd,es).filter(o=>o.id!=A.me.uid&&AD.some(a=>a.id==o.id)),ok={};others.forEach(o=>ok[o.id]=dd.ok[o.id]);
-        const up=others.length?{locked:true,sum:z}:{};x.update(r,{['ok.'+A.me.uid]:{name:A.me.name,at:stamp()},...up,upd:stamp()})})},'Approved')});
-    on('#ro',()=>A.ask('Reopen this day? Both admins must approve it again.',async()=>{const b=db_.batch();b.update(db_.doc('days/'+day),{locked:false,ok:{},sum:null,upd:stamp()});b.set(db_.collection('log').doc(),{rec:'day_'+day,by:A.me.email,at:stamp(),what:'reopen',from:'closed',to:'open'});await b.commit();await later(day);rebase()}));
-    if(L&&!D.sum&&A.canEdit){const d=day;D.sum=s;db_.doc('days/'+d).update({sum:s,upd:stamp()}).catch(()=>{})}
+    const approve=()=>act(async()=>{await ensure(day);const d=day,r=db_.doc('days/'+d),mr=db_.doc('config/money'),ids=AD.map(a=>a.id);
+      if(JSON.stringify(M.order||[])!=JSON.stringify(ids))await mr.set({order:ids},{merge:true});
+      const es=docs(await E().where('day','==',d).get({source:'server'})),b=await opening(d);let fin=false;
+      await db_.runTransaction(async x=>{const dd=(await x.get(r)).data(),mm=(await x.get(mr)).data(),z=calcDay(es,dd.count,b.cash,b.bank);if(dd.locked)return;if(z.diff!==0)throw Error('The cash changed. Check the day again.');
+        const v=valid(dd,es),first=AD.slice(0,turn).find(a=>!v.some(o=>o.id==a.id));if(first)throw Error(`${first.name} must approve first.`);
+        const ok2={};v.filter(o=>o.id!=A.me.uid&&ids.includes(o.id)).forEach(o=>ok2[o.id]=dd.ok[o.id]);const my={name:A.me.name,at:stamp()};
+        fin=ids.length>1&&ids.every(i=>i==A.me.uid||ok2[i]);
+        if(fin&&b.open.length)throw Error(`Close the earlier day first: ${b.open[0].slice(8)}/${b.open[0].slice(5,7)}`);
+        x.update(r,{['ok.'+A.me.uid]:my,...(fin?{locked:true,sum:z}:{}),upd:stamp()});
+        const re=mm.reopened==d&&dd.chgId,cg=re&&chg.find(c=>c.id==dd.chgId);
+        if(fin){x.set(db_.doc('history/'+d+(re?'_'+dd.chgId:'')),{day:d,...(re?{change:{reason:cg?.reason||'',by:cg?.byName||'',ok:cg?.ok||{}}}:{}),closedAt:stamp(),closedBy:A.me.uid,cash:z.cashEnd,bank:z.bank,sum:z,countBy:nm(dd.countBy),approvals:{...ok2,[A.me.uid]:my},
+          entries:es.sort((p,q)=>tms(p.at)-tms(q.at)).map(e=>({type:e.type,desc:e.desc,amount:e.amount,no:e.no||'',cat:e.cat||'',cust:e.cust||'',rem:e.rem||0,dept:e.dept||'',pocket:!!e.pocket,void:!!e.void,payback:!!e.payback,secName:e.secName||'',by:nm(e.who,e.name),at:e.at,edBy:e.editedAt?nm(e.editedBy):'',edAt:e.editedAt||null}))});
+          x.update(mr,{closed:d>(mm.closed||'')?d:mm.closed,...(re?{reopened:''}:{})});if(re)x.update(db_.doc('changes/'+dd.chgId),{status:'done'})}});if(fin){V.fresh();await refill(d)}},'Approved');
+    on('#ap',()=>{const g={};live.forEach(e=>(g[nm(e.who,e.name)]??=[]).push(e));
+      const d=sheet(`<div class="wz" style="--c:#15703f"><div class="wh"><span></span><span>${nice(day)}</span><button type="button" id="fx" aria-label="Close">✕</button></div><h2>Check and approve</h2><div class="card">${line('Cash in hand',s.cashEnd)}${line('Bank balance',s.bank)}${line('Sales',s.sales)}${line('Udhaar',s.rem)}${line('Recovery',s.recovery)}${line('Expenses',s.spent)}</div>${Object.entries(g).map(([n,l])=>`<div class="card" style="margin-top:12px"><div class="row">${av(n,38)}<h3>${esc(n)}, ${l.length}</h3></div>${l.map(e=>`<div class="ln"><span>${esc(e.desc)} ${dtag(e)}<br><span class="mute">${esc(look(e)[0])}, ${exact(tms(e.at))}</span></span><b>${rs(e.amount)}</b></div>`).join('')}</div>`).join('')}<p class="mute" style="margin-top:12px">${AD.every(a=>a.id==A.me.uid||ok.some(o=>o.id==a.id))&&AD.length>1?'You are the last one. After this the day is final. A change then needs every admin.':'After you, the next admin gets it to approve.'}</p><button type="button" class="p big2" id="apy">${ic('check')}Approve</button></div>`);
+      $('#fx').onclick=unsheet;$('#apy').onclick=()=>{unsheet();approve()}});
+    on('#xi',()=>A.go('xls'));
+    m.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>act(()=>db_.doc('entries/'+b.dataset.dk).update({dupOk:true,dupBy:A.me.uid,upd:stamp()})));
+    m.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{const e=ents.find(x=>x.id==b.dataset.dd);act(async()=>{const x=db_.batch();x.update(db_.doc('entries/'+e.id),{void:true,editedBy:A.me.uid,editedAt:stamp(),chg:stamp(),upd:stamp()});hist(x,e.id,brief(e),brief(e)+' (removed, double entry)');await x.commit();await later(e.day)},'Removed')});
+    on('#qc',askChange);m.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{const c=chg.find(q=>q.id==b.dataset.ca);A.ask(`Allow ${c.byName} to change ${c.day.split('-').reverse().join('/')}?`,()=>allowChange(c))});m.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>refuse(chg.find(q=>q.id==b.dataset.cr)));
+    on('#hr',()=>{hopen=day;A.go('history')});
+    m.querySelectorAll('[data-qk]').forEach(b=>b.onclick=()=>wizard({types:[],preset:quickPre(LISTS.quick[b.dataset.qk]),done:quick}));
+    if(L&&!D.sum&&A.canEdit&&!(M.reopened&&day>M.reopened)){const d=day;D.sum=s;db_.doc('days/'+d).update({sum:s,upd:stamp()}).catch(()=>{})}
   };
   function fast(m){
-    const G=[['sale','Sales invoices'],['receipt','Receipts'],['paid','Payments to suppliers'],['expense','Expenses'],['byn','Cash put in bank by Nadeem'],['direct','Customer paid to bank']].map(([k,n])=>[n,ents.filter(e=>!e.void&&e.type==k&&!e.payback)]).concat([...new Set(ents.filter(e=>e.sec).map(e=>e.secName))].map(n=>[esc(n),ents.filter(e=>!e.void&&e.sec&&e.secName==n)])).filter(g=>g[1].length),all=G.flatMap(g=>g[1]),dn=all.filter(e=>e.fa).length;
+    const G=[['sale','Sales invoices'],['recovery','Recovery receipts'],['receipt','Receipts'],['paid','Payments to suppliers'],['expense','Expenses'],['byn','Cash put in bank by Nadeem'],['direct','Customer paid to bank']].map(([k,n])=>[n,ents.filter(e=>!e.void&&e.type==k&&!e.payback)]).concat([...new Set(ents.filter(e=>e.sec).map(e=>e.secName))].map(n=>[esc(n),ents.filter(e=>!e.void&&e.sec&&e.secName==n)])).filter(g=>g[1].length),all=G.flatMap(g=>g[1]),dn=all.filter(e=>e.fa).length;
     m.innerHTML=`<button id="bk">‹ Back to the day</button><h2>FastAccounts, ${nice(day)}</h2><p>${dn} of ${all.length} entered</p><a class="btn" target="_blank" rel="noopener" href="${FA_LINK}">Open FastAccounts</a><p class="mute">Tap a name, number or amount to copy it. Tick the entry when it is in FastAccounts.</p>${G.map(([n,l])=>`<div class="card"><h3>${n}</h3>${l.map(e=>`<div class="fa ${e.fa?'dn':''}"><div class="row">${[e.desc,e.cust,e.no,String(e.amount),e.rem?String(e.rem):''].map((v,i)=>v?`<button class="tag" data-c="${esc(v)}">${i==4?'Udhaar ':''}${esc(v)}</button>`:'').join('')}</div><label class="tick"><input type="checkbox" class="wd" data-f="${esc(e.id)}" ${e.fa?'checked':''}>${e.fa?`Done by ${esc(nm(e.faBy))}`:'Done'}</label></div>`).join('')}</div>`).join('')}`;
     $('#bk').onclick=()=>{fa=false;A.repaint()};m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(b.dataset.c).then(()=>toast('Copied: '+b.dataset.c),()=>toast('Could not copy')));
     m.querySelectorAll('[data-f]').forEach(b=>b.onchange=()=>act(()=>db_.doc('entries/'+b.dataset.f).update({fa:b.checked,faBy:A.me.uid,upd:stamp()}),''))}
   async function loadRange(a,z,src){const o=src?{source:src}:undefined,[es,ds]=await Promise.all([E().where('day','>=',a).where('day','<=',z).get(o).then(docs),Y().where('day','>=',a).where('day','<=',z).get(o).then(docs)]);if(src&&!es.length)return null;es.sort((x,y)=>tms(x.at)-tms(y.at));let{cash,bank}=await opening(a);const out=[];for(let d=a;d<=z;d=addDay(d,1)){const l=es.filter(e=>e.day==d),dd=ds.find(x=>x.day==d)||{};const s=calcDay(l,dd.count,cash,bank);cash=s.cashEnd;bank=s.bank;out.push({day:d,list:l,s,d:dd,any:l.length>0||dd.count!=null})}return out}
   const endOf=mo=>{const[y,m]=mo.split('-');return `${mo}-${p2(new Date(Date.UTC(y,m,0)).getUTCDate())}`},cap=(a,b)=>a<b?a:b;
   const bars=(t,R,f,key,count)=>{const G={};R.flatMap(x=>x.list).filter(e=>!e.void&&f(e)).forEach(e=>{const k=key(e);G[k]=(G[k]||0)+(count?1:e.amount)});const l=Object.entries(G).sort((a,b)=>b[1]-a[1]).slice(0,6);return l.length?`<div class="card"><h3>${t}</h3>${l.map(([k,v])=>`<div class="br"><div class="ln"><span>${esc(k)}</span><b>${count?v:rs(v)}</b></div><i style="width:${Math.max(2,v/l[0][1]*100)}%"></i></div>`).join('')}</div>`:''};
-  const TOT=[['sales','Sales'],['rem','Udhaar given'],['recovery','Recovery'],['spent','Expenses'],['receipt','Receipts'],['paid','Paid to suppliers'],['byn','By Nadeem'],['direct','By customer']];
+  const TOT=[['sales','Sales'],['rem','Udhaar given'],['recovery','Recovery'],['spent','Expenses'],['recAll','Receipts'],['paid','Paid to suppliers'],['byn','By Nadeem'],['direct','By customer']];
   V.months=m=>{
     if(!M)return setup(m);const mo=month,t=dateOf(now()),a=mo+'-01'<M.startDay?M.startDay:mo+'-01',z=cap(endOf(mo),t);
     const q=mc[mo]||(mc[mo]={t:0});
@@ -535,14 +621,95 @@ function moneyAdmin(A){            // A: {me, canEdit, members(), workers(), rep
   async function excelDays(days,name,R){
     R=R||[{day,list:ents,s:sums(),d:D}];const wb=await xl();let prev=null;
     for(const x of R.filter(q=>days.includes(q.day))){const s=wb.addWorksheet(tabName(x.day));SHEET_WIDTHS.forEach((w,i)=>s.getColumn(i+1).width=w);
-      for(const c of layoutDay(x.list,x.s,prev)){const g=s.getCell(c.r,c.c);g.value=c.f?{formula:c.f,result:c.v}:c.v;if(c.m)g.numFmt='#,##0.##';if(c.b)g.font={bold:true};if(c.h){g.font={bold:true,color:{argb:'FFFFFFFF'}};g.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF123C69'}}}}
+      const st=dayStatus(x.d||{},x.list,[],tms),L=layoutDay(x.list,x.s,prev,{status:st.status,lines:st.ids.flatMap(i=>[x.d.ok[i].name,when(tms(x.d.ok[i].at))])}),argb=h=>'FF'+h.slice(1),bd={style:'thin',color:{argb:'FF7F7F7F'}};
+      for(const c of L){const g=s.getCell(c.r,c.c);g.value=c.f?{formula:c.f,result:c.v}:c.v===''?null:c.v;if(c.m)g.numFmt='#,##0.##';g.font={bold:!!(c.b||c.h),size:c.sz||11,color:{argb:argb(c.fg||'#000000')}};if(c.bg)g.fill={type:'pattern',pattern:'solid',fgColor:{argb:argb(c.bg)}};g.alignment={horizontal:'center',vertical:'middle'}}
+      L.merges.forEach(q=>s.mergeCells(...q));L.boxes.forEach(([a,b,c,d])=>{for(let r=a;r<=c;r++)for(let k=b;k<=d;k++)s.getCell(r,k).border={top:bd,left:bd,bottom:bd,right:bd}});if(x.d?.locked)s.properties.tabColor={argb:'FF1C9A53'};
       s.views=[{state:'frozen',ySplit:5}];s.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0};prev={cash:`'${tabName(x.day)}'!A8`,bank:`'${tabName(x.day)}'!H4`}}
     allTab(wb,R);await send(wb,name)}
   async function excelYear(R){const wb=await xl(),s=wb.addWorksheet('MONTHS');headRow(s,[['Month',12],...TOT.map(([,n])=>[n,18]),['Bank at end',18]]);const by={};R.forEach(x=>(by[x.day.slice(0,7)]??=[]).push(x));Object.entries(by).forEach(([k,l])=>{const r=s.addRow([k,...TOT.map(([q])=>l.reduce((a,x)=>a+x.s[q],0)),l.at(-1).s.bank]);for(let i=2;i<11;i++)r.getCell(i).numFmt='#,##0.##'});
     const d=wb.addWorksheet('DAYS');headRow(d,[['Day',12],['Closed',10],...TOT.map(([,n])=>[n,18]),['Cash at end',14],['Bank at end',16]]);R.filter(x=>x.any).forEach(x=>{const r=d.addRow([x.day,x.d.locked?'Yes':'No',...TOT.map(([q])=>x.s[q]),x.s.cashEnd,x.s.bank]);for(let i=3;i<13;i++)r.getCell(i).numFmt='#,##0.##'});allTab(wb,R);await send(wb,'daily-'+year)}
-  V.refresh=()=>{Object.values(mc).forEach(q=>q.t=0);yd=null;sec='';rebase()};
+  V.refresh=()=>{Object.values(mc).forEach(q=>q.t=0);yd=null;sec='';V.fresh();rebase()};
   V.ready=()=>got&&(!M||!!(ents&&D&&base));V.inside=()=>!!sec||fa;V.back=()=>{if(!sec&&!fa)return false;sec='';fa=false;A.repaint(1);return true};
   setTimeout(()=>V.warm?.(),1500);
+  // ---- History: one record for each closed day. Firebase refuses every change to it. ----
+  let hf,hs;V.history=m=>{
+    const load=n=>{hf=n;db_.collection('history').where('day','>=',addDay(dateOf(now()),-n)).get().then(async q=>{const a=docs(q),y=docs(await Y().where('day','>=',addDay(dateOf(now()),-n)).get());a.sort((p,q)=>tms(q.closedAt)-tms(p.closedAt));hs=a.filter((h,i)=>a.findIndex(k=>k.day==h.day)==i).sort((a,b)=>b.day.localeCompare(a.day));hs.forEach(h=>{h.old=a.filter(k=>k.day==h.day&&k!=h);const z=y.find(k=>k.day==h.day);h.now=z?.locked&&z.sum?z.sum.bank:h.bank;h.re=z&&!z.locked});A.repaint(1)},bad)};
+    if(!hs||hs.length!=undefined&&hopen&&!hs.some(h=>h.day==hopen)&&hf!='x'){if(!hs)m.innerHTML='<h2>History</h2><p>Loading…</p>';load(hf||92);if(hs)hf='x';if(!hs)return}
+    const full=h=>{const s=h.sum,l=(a,b)=>`<div class="ln"><span>${a}</span><b>${rs(b||0)}</b></div>`,G={};h.entries.forEach(e=>(G[e.secName||TYPE_NAMES[e.type]]??=[]).push(e));
+      return `<div class="hd">${l('Cash at the start',s.cash0)}${l('Sales',s.sales)}${l('Udhaar given',s.rem)}${l('Recovery',s.recovery)}${s.cashin?l('Other cash in',s.cashin):''}${s.cIn?l('Own sections, cash added',s.cIn):''}${s.cOut?l('Own sections, cash taken',s.cOut):''}${l('Shop expenses paid in cash',s.exp)}${l('Paid from own pocket',s.pocket)}${l('By Nadeem, to bank',s.byn)}${l('By customer, to bank',s.direct)}${l('Counted cash',s.counted)}<h3>Bank</h3>${l('Bank at the start',s.bank0)}${l('Receipts',s.recAll)}${l('Paid to suppliers',s.paid)}${l('Bank at the end',s.bank)}
+      ${deptCard(h.entries)}<h3>Approved by</h3>${Object.values(h.approvals).sort((a,b)=>tms(a.at)-tms(b.at)).map(a=>`<div class="ln"><span>${esc(a.name)}</span><b>${when(tms(a.at))}</b></div>`).join('')}<div class="ln"><span>Cash counted by</span><b>${esc(h.countBy)}</b></div>
+      ${Object.entries(G).map(([n,x])=>`<h3>${esc(n)} (${x.length})</h3>${x.map(e=>`<div class="ln ${e.void?'gone':''}"><span>${esc(e.desc)} ${dtag(e)}<br><span class="mute">${esc(e.by)}, ${when(tms(e.at))}${e.no?`<br>Number ${esc(e.no)}`:''}${e.rem?`<br>Udhaar ${rs(e.rem)}, ${esc(e.cust)}`:''}${e.pocket?'<br>Own pocket':''}${e.edAt?`<br>${e.void?'Removed':'Edited'} by ${esc(e.edBy)}, ${when(tms(e.edAt))}`:''}</span></span><b>${rs(e.amount)}</b></div>`).join('')}`).join('')}</div>`};
+    m.innerHTML=`<h2>History</h2><p class="mute">Closed days. A saved record is never changed. If all admins allow a change, a new record is added and the old one stays.</p>${hs.map(h=>{const o=hopen==h.day;return `<div class="card"><div class="hh"><div><b>${nice(h.day)}</b><br><span class="mute">Closed ${when(tms(h.closedAt))}${h.re?'<br><span class="ed">Open for a change now</span>':''}${h.change?`<br><span class="ed">Changed: ${esc(h.change.reason)}</span>`:''}</span></div><button data-hh="${h.day}" aria-expanded="${o}" aria-label="${o?'Hide':'Show'} all details of ${nice(h.day)}">${o?'−':'+'}</button></div><div class="h3g"><span>Cash in hand<b>${rs(h.cash)}</b></span><span>In bank<b>${rs(h.now)}</b>${Math.abs(h.now-h.bank)>.01?`${rs(h.bank)} when closed`:''}</span><span>Sales<b>${rs(h.sum.sales)}</b></span><span>Expenses<b>${rs(h.sum.spent)}</b></span></div>${o?(h.change?`<div class="hd"><h3>Change allowed by</h3>${Object.values(h.change.ok).map(a=>`<div class="ln"><span>${esc(a.name)}</span><b>${when(tms(a.at))}</b></div>`).join('')}</div>`:'')+full(h)+h.old.map(k=>`<details class="hd"><summary>Record before the change, closed ${when(tms(k.closedAt))}</summary><div class="h3g"><span>Cash in hand<b>${rs(k.cash)}</b></span><span>In bank<b>${rs(k.bank)}</b></span></div>${full(k)}</details>`).join(''):''}</div>`}).join('')||'<p class="card">No closed days yet. A day comes here after every admin has approved it.</p>'}<button id="ho" style="width:100%">Show older days</button>`;
+    m.querySelectorAll('[data-hh]').forEach(b=>b.onclick=()=>{hopen=hopen==b.dataset.hh?'':b.dataset.hh;A.repaint(1)});$('#ho').onclick=()=>load((+hf||92)+185)};
+  V.fresh=()=>{hs=null;hf=0};
+  // ---- Approval order, used by the People page ----
+  V.seq=()=>seq();V.off=()=>adm().filter(a=>!seq().some(q=>q.id==a.id));V.setOrder=(order,skip)=>db_.doc('config/money').set({order,skip},{merge:true});
+  // ---- Shortcuts for daily things ----
+  V.quick=m=>{
+    const l=LISTS.quick||[],put=f=>act(()=>db_.runTransaction(async x=>{const r=db_.doc('config/lists'),c=(await x.get(r)).data()||{};x.set(r,{...c,quick:f(c.quick||[])})})),T=()=>[['expense',...TY.expense],['sale',...TY.sale],['paid',...TY.paid],...own().map(([id,s])=>[id,s.name,s.i,s.c])];
+    m.innerHTML=`<h2>Shortcuts</h2><p class="mute">Add the things you use every day. Workers see the ones for their own sections, and only write the amount.</p><button class="p big2" id="qn">${ic('plus')}Add a shortcut</button>${l.map((q,i)=>{const k=look(quickPre(q));return `<div class="card"><div class="ent" style="border:0;padding:0"><span class="ti sm" style="--c:${k[2]}">${ic(k[1],20)}</span><div><b>${esc(q.n)}</b><br><span class="mute">${esc([k[0],q.dept,q.a?rs(q.a):''].filter(Boolean).join(', '))}</span></div><button data-qd="${i}" aria-label="Remove ${esc(q.n)}">${ic('trash',20)}</button></div></div>`}).join('')||'<p class="card">No shortcuts yet.</p>'}`;
+    m.querySelectorAll('[data-qd]').forEach(b=>b.onclick=()=>{const q=l[b.dataset.qd];put(a=>a.filter(x=>JSON.stringify(x)!=JSON.stringify(q)))});
+    $('#qn').onclick=()=>{const v={n:'',t:'expense',dept:DEPT()[0],a:'',c:'WM'},d=sheet('');const keep=()=>{v.n=$('#qa')?.value??v.n;v.a=$('#qb')?.value??v.a};
+      const seg=(k,items)=>`<div class="can">${items.map(([a,b])=>`<button type="button" data-g="${k}" data-gv="${esc(a)}" aria-pressed="${v[k]==a}">${esc(b)}</button>`).join('')}</div>`;
+      const draw=()=>{d.innerHTML=`<div class="wz stack" style="--c:#15703f"><div class="wh"><span></span><span>New shortcut</span><button type="button" id="fx" aria-label="Close">✕</button></div><label>Name<input id="qa" maxlength="60" autocomplete="off" value="${esc(v.n)}" placeholder="For example: Tea"></label><p><b>Category</b></p>${seg('t',T().map(x=>[x[0],x[1]]))}${v.t=='expense'?`<p><b>Expense for</b></p>${seg('dept',DEPT().map(x=>[x,x]))}`:''}${v.t=='sale'?`<p><b>Product type</b></p>${seg('c',CATN.map(x=>[x[0],x[1]]))}`:''}<label>Usual amount in Rs (leave empty if it changes)<input id="qb" inputmode="numeric" value="${esc(v.a)}"></label><p class="err" id="qe"></p><button type="button" class="p big2" id="qs">Save</button><button type="button" class="big2" id="q2">Save and add another</button></div>`;
+        $('#fx').onclick=unsheet;d.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{keep();v[b.dataset.g]=b.dataset.gv;draw()});
+        const save=more=>{keep();const n=v.n.trim().toUpperCase().replace(/\s+/g,' '),a=+String(v.a).replace(/[, ]/g,'')||0;if(!n)return $('#qe').textContent='Write the name.';if(a<0||a>1e8)return $('#qe').textContent='Check the amount.';const q={n,t:v.t,a,dept:v.t=='expense'?v.dept:'',c:v.t=='sale'?v.c:''};put(x=>[...x.filter(y=>!(y.n==n&&y.t==q.t&&y.dept==q.dept)),q]);if(more){v.n='';v.a='';draw();$('#qa').focus()}else unsheet()};
+        $('#qs').onclick=()=>save();$('#q2').onclick=()=>save(1)};draw()}};
+  // ---- Excel: read a file, compare, ask about doubles, then save ----
+  const XT=()=>({SALE:'sale',RECOVERY:'recovery','CASH PAID':'paid',RECEIPT:'receipt',EXPENSE:'expense','BY NADEEM':'byn','BY CUSTOMER':'direct','OTHER CASH IN':'cashin',...Object.fromEntries(own().map(([id,s])=>[s.name.toUpperCase(),id]))});
+  const XC=[['DATE',14],['CATEGORY',18],['NAME OR DETAIL',34],['AMOUNT',14],['UDHAAR',12],['CUSTOMER',24],['NUMBER',12],['EXPENSE FOR',16],['PRODUCT TYPE',16]];
+  let xf=null;
+  const cv=c=>{let v=c?.value;if(v&&typeof v=='object'&&!(v instanceof Date)){if('result'in v)v=v.result;else if(v.richText)v=v.richText.map(r=>r.text).join('');else if('text'in v)v=v.text;else v=null}return v??null},ct=c=>{const v=cv(c);return v==null||v instanceof Date?'':String(v).replace(/\s+/g,' ').trim()},cn=c=>{const v=cv(c);if(typeof v=='number')return v;const n=+String(v??'').replace(/rs\.?|[, ]/gi,'');return v!=null&&String(v).trim()!==''&&!isNaN(n)?n:null};
+  const cd=c=>{const v=cv(c);if(v==null||v==='')return'';if(v instanceof Date)return v.toISOString().slice(0,10);const g=/^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{2,4})$/.exec(String(v).trim());if(g)return `${g[3].length==2?'20'+g[3]:g[3]}-${p2(g[2])}-${p2(g[1])}`;return /^\d{4}-\d\d-\d\d$/.test(v)?v:'?'};
+  const E0=o=>({desc:'',amount:0,no:'',cat:'',cust:'',rem:0,pocket:false,...o});
+  // the simple entry table
+  function readTable(ws,bad){const out=[],T=XT();for(let r=2;r<=ws.rowCount;r++){const c=i=>ws.getRow(r).getCell(i),k=ct(c(2)).toUpperCase(),desc=ct(c(3)).toUpperCase(),am=cn(c(4));if(!k&&!desc&&am==null)continue;const dt=cd(c(1))||day,t=T[k],e=m=>bad.push(`Row ${r}: ${m}`);
+      if(!t){e(k?`category ${k} is not known`:'category is empty');continue}if(!(am>0)){e('amount is missing');continue}if(!desc&&t!='byn'){e('name is empty');continue}if(dt=='?'){e('date is not clear, write it like 28/12/2026');continue}
+      const cu=!TY[t],rem=cn(c(5))||0,o=E0({day:dt,type:cu?'custom':t,desc:(desc||'CASH TO BANK').slice(0,120),amount:am,no:ct(c(7)).slice(0,30),row:r});if(cu)o.sec=t;if(t=='sale'){o.rem=rem;o.cust=ct(c(6)).toUpperCase().slice(0,80);const g=ct(c(9)).toUpperCase();o.cat=(CATN.find(x=>x[0]==g||x[1].toUpperCase()==g)||[g.slice(0,12)])[0]}
+      if(t=='expense'){const w=ct(c(8));o.dept=DEPT().find(x=>x.toUpperCase()==w.toUpperCase())||DEPT()[0]}if(o.rem<0||o.rem>o.amount){e('udhaar is more than the amount');continue}if(o.rem&&!o.cust){e('customer name is needed for udhaar');continue}out.push(o)}return out}
+  // the shop's own daily sheet: six blocks side by side
+  function readDaily(ws,bad){const out=[],find=(col,re)=>{for(let r=1;r<=60;r++)if(re.test(ct(ws.getRow(r).getCell(col))))return r;return 0},end=(r,col)=>{let n=r;while(n<=ws.rowCount&&n<r+150&&/^\d+$/.test(ct(ws.getRow(n).getCell(col))))n++;return n},g=(r,c)=>ws.getRow(r).getCell(c);
+    const add=(r,o)=>{if(!(o.amount>0)||!o.desc){if(o.amount>0||o.desc)bad.push(`Row ${r}: ${o.desc||'no name'}, ${o.amount?rs(o.amount):'no amount'}`);return}out.push(E0({day,row:r,...o,desc:o.desc.toUpperCase().slice(0,120)}))};
+    for(let r=6;r<end(6,3);r++){const d=ct(g(r,5)),a=cn(g(r,8)),no=ct(g(r,4));if(/^LA+STDAY/i.test(d))continue;add(r,{type:no?'sale':'cashin',desc:d,amount:a,no,cat:ct(g(r,6)).toUpperCase().slice(0,12)})}
+    const p=find(10,/^CASH PAID/i),q=find(15,/^REMAINING/i);
+    for(let r=6;r<Math.min(p||99,end(6,10));r++)add(r,{type:'recovery',desc:ct(g(r,12)),amount:cn(g(r,13)),no:ct(g(r,11))});
+    if(p){const s=p+5;for(let r=s;r<end(s,10);r++){const d=ct(g(r,12)),a=cn(g(r,13));if(/^SHOP EXPENSE|EXPENSE \(AUTO\)/i.test(d))continue;add(r,{type:'paid',desc:d,amount:a,no:ct(g(r,11))})}}
+    for(let r=6;r<Math.min(q||99,end(6,15));r++)add(r,{type:'receipt',desc:ct(g(r,17)),amount:cn(g(r,18)),no:ct(g(r,16))});
+    if(q){const s=q+5;for(let r=s;r<end(s,15);r++){let a=cn(g(r,18)),no=ct(g(r,16)),n=ct(g(r,17)).toUpperCase();if(!(a>0))continue;const l=out.filter(e=>e.type=='sale'&&e.no==no);for(const e of l){const x=Math.min(a,e.amount-e.rem);if(x>0){e.rem+=x;e.cust=n||'?';a-=x}}if(a>0)bad.push(`Row ${r}: udhaar ${n} ${rs(a)} has no sale with number ${no||'?'}`)}}
+    for(let r=6;r<end(6,20);r++){const d=ct(g(r,22)),a=cn(g(r,23)),b=/^BY\s*(NADEEM|CUST)/i.exec(d);if(/^(NEXT|LA+ST)DAY/i.test(d))continue;const w=DEPT().find(x=>new RegExp('\\b'+x+'\\b','i').test(d));add(r,b?{type:/NAD/i.test(b[1])?'byn':'direct',desc:/NAD/i.test(b[1])?'CASH TO BANK':d,amount:a}:{type:'expense',desc:d,amount:a,dept:w||DEPT()[0]})}
+    return out}
+  async function compare(rows){
+    const ds=rows.map(r=>r.day).sort(),old=rows.length?docs(await E().where('day','>=',addDay(ds[0],-DUP_DAYS)).where('day','<=',addDay(ds.at(-1),DUP_DAYS)).get()).filter(e=>!e.void):[],used=new Set,t=dateOf(now());
+    const same=(r,o)=>o.day==r.day&&o.type==r.type&&(o.sec||'')==(r.sec||'')&&Math.abs(o.amount-r.amount)<.01&&nm_(o.desc)==nm_(r.desc)&&(o.no||'')==(r.no||'');
+    rows.forEach(r=>{if(r.day>t||r.day<M.startDay||M.closed&&r.day<=M.closed&&r.day!=M.reopened){r.st='no';r.why=r.day>t?'The date is in the future':r.day<M.startDay?'Before the first day of the app':'That day is already closed';return}
+      const x=old.find(o=>o.src=='excel'&&!used.has(o.id)&&same(r,o));if(x){used.add(x.id);r.st='have';r.m=x}});
+    const money=[...old,...rows.filter(r=>!r.st)].filter(e=>['sale','recovery'].includes(e.type));
+    rows.forEach((r,i)=>{if(r.st)return;
+      if(r.type=='receipt'){const inv={},near=money.filter(e=>e.day==r.day);near.filter(e=>e.type=='sale'&&e.no).forEach(e=>inv[e.no]=(inv[e.no]||0)+gotOf(e));if(near.some(e=>gotOf(e)==r.amount)||Object.values(inv).includes(r.amount)){r.st='auto';return}}
+      const o=old.find(o=>isDouble(r,o))||rows.slice(0,i).find(o=>o.st!='no'&&o.st!='have'&&isDouble(r,o))||(r.type=='paid'?[...old,...rows].find(o=>o.type=='expense'&&!o.pocket&&o.day==r.day&&o.amount==r.amount&&likeName(o.desc,r.desc)):null);
+      if(o){r.st='ask';r.m=o}else{r.st='new';r.on=true}});return rows}
+  async function template(){const wb=await xl(),s=wb.addWorksheet('ADD ENTRIES');headRow(s,XC);const L=wb.addWorksheet('LISTS',{state:'hidden'}),c=[Object.keys(XT()),DEPT(),CATN.map(x=>x[1])];c.forEach((a,i)=>a.forEach((v,j)=>L.getCell(j+1,i+1).value=v));
+    const dv=(col,k,n)=>{for(let r=2;r<=500;r++)s.getCell(r,col).dataValidation={type:'list',allowBlank:true,formulae:[`LISTS!$${k}$1:$${k}$${n}`]}};dv(2,'A',c[0].length);dv(8,'B',c[1].length);dv(9,'C',c[2].length);s.getColumn(1).numFmt='dd/mm/yyyy';s.getColumn(4).numFmt=s.getColumn(5).numFmt='#,##0';await send(wb,'nadeem-entries')}
+  async function readFile(f){
+    if(!/\.xlsx$/i.test(f.name))throw Error('Choose an Excel file that ends in .xlsx');if(f.size>15e6)throw Error('This file is too big.');if(!window.ExcelJS)await load(XL[0]);
+    const wb=new ExcelJS.Workbook;await wb.xlsx.load(await f.arrayBuffer());const simple=wb.worksheets.find(w=>/CATEGORY/i.test(ct(w.getRow(1).getCell(2))));
+    if(simple)return pickTab(simple,true);
+    const tabs=wb.worksheets.filter(w=>/SALES LEDGER/i.test(ct(w.getRow(1).getCell(2))));if(!tabs.length)throw Error('I do not know this sheet. Use the shop daily sheet or the entry sheet from this page.');
+    const n=+day.slice(8);xf={tabs,name:f.name,guess:tabs.find(w=>parseInt(w.name,10)==n)};A.repaint(1)}
+  async function pickTab(w,simple){const bad_=[],rows=(simple?readTable:readDaily)(w,bad_);if(!simple){/* the sheet belongs to the day that is open in Daily */}xf={rows:await compare(rows),bad:bad_,tab:w.name};A.repaint(1)}
+  V.xls=m=>{
+    const xr=(r,i,h='')=>`<div class="dbl"><div class="ln"><span><b>${esc(r.desc)}</b> ${dtag(r)}<br><span class="mute">${esc(look(r.type=='custom'?{...r,secName:LISTS.secs[r.sec]?.name}:r)[0])}, ${r.day.split('-').reverse().join('/')}${r.no?', no '+esc(r.no):''}${r.rem?`<br>Udhaar ${rs(r.rem)}, ${esc(r.cust)}`:''}</span></span><b>${rs(r.amount)}</b></div>${h}</div>`;
+    if(!xf||xf.busy){m.innerHTML=`<h2>Add from Excel</h2><p>Write the entries in Excel, save the file, then choose it here. The app shows what is new and asks you about anything that looks double.</p><label class="btn big2" style="font-size:18px">${ic('down')}&nbsp;Choose Excel file<input type="file" id="xfi" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="position:absolute;opacity:0;width:1px;min-height:0;height:1px;padding:0"></label>${xf?'<p>Reading the file…</p>':''}<div class="card stack"><h3>Which file?</h3><p><b>Entry sheet:</b> one simple list with date, category, name and amount.</p><button id="xt" style="width:100%">Download the entry sheet</button><p><b>Your own daily sheet:</b> it also works. The entries go to ${nice(day)}. Open another day in Daily first if you need it.</p></div>`;
+      $('#xfi').onchange=async e=>{const f=e.target.files[0];if(!f)return;xf={busy:1};A.repaint(1);try{await readFile(f)}catch(x){xf=null;bad(x);A.repaint(1)}};$('#xt').onclick=()=>template().catch(bad);return}
+    if(xf.tabs){m.innerHTML=`<h2>Which tab is ${nice(day)}?</h2><div class="tabs">${xf.tabs.map((w,i)=>`<button data-tb="${i}" class="${w==xf.guess?'p':''}">${esc(w.name)}</button>`).join('')}</div><button id="xz" style="width:100%">Cancel</button>`;m.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{const w=xf.tabs[b.dataset.tb];xf={busy:1};A.repaint(1);pickTab(w).catch(x=>{xf=null;bad(x);A.repaint(1)})});$('#xz').onclick=()=>{xf=null;A.repaint(1)};return}
+    const R=xf.rows,g=k=>R.filter(r=>r.st==k),n=R.filter(r=>r.on).length,left=g('ask').filter(r=>r.on==null).length;
+    m.innerHTML=`<h2>Check before saving</h2>${g('ask').length?`<div class="card" style="box-shadow:0 0 0 3px #f0a018"><h3>Double entry? (${g('ask').length})</h3>${g('ask').map(r=>xr(r,0,`<p class="mute">Looks the same as ${esc(r.m.desc)}, ${rs(r.m.amount)}, ${r.m.day.split('-').reverse().join('/')}, ${r.m.id?'by '+esc(nm(r.m.who,r.m.name)):'in this file, row '+r.m.row}</p><div class="row"><button class="g ${r.on===false?'p':''}" data-xn="${R.indexOf(r)}">Double, skip</button><button class="g ${r.on?'p':''}" data-xy="${R.indexOf(r)}">New, add it</button></div>`)).join('')}</div>`:''}
+    <div class="card"><h3>New entries (${g('new').length})</h3>${g('new').map(r=>xr(r,0,`<label class="tick"><input type="checkbox" id="xc${R.indexOf(r)}" data-xc="${R.indexOf(r)}" ${r.on?'checked':''}>Save this</label>`)).join('')||'<p class="mute">Nothing new in this file.</p>'}</div>
+    ${[['have','Already saved'],['auto','Receipts already counted from sales and recovery'],['no','Cannot be added']].map(([k,t])=>g(k).length?`<details class="card"><summary>${t} (${g(k).length})</summary>${g(k).map(r=>xr(r,0,r.why?`<p class="err">${r.why}</p>`:'')).join('')}</details>`:'').join('')}
+    ${xf.bad.length?`<div class="card"><h3 class="err">Please fix in Excel (${xf.bad.length})</h3>${xf.bad.map(b=>`<p>${esc(b)}</p>`).join('')}</div>`:''}
+    ${left?`<p class="err" style="text-align:center">Answer ${left} double ${left==1?'entry':'entries'} first.</p>`:''}<button class="p big2" id="xs" ${n&&!left?'':'disabled'}>Save ${n} ${n==1?'entry':'entries'}</button><button id="xz" class="big2">Cancel</button>`;
+    m.querySelectorAll('[data-xn],[data-xy]').forEach(b=>b.onclick=()=>{R[b.dataset.xn??b.dataset.xy].on=b.dataset.xy!=null;A.repaint(1)});m.querySelectorAll('[data-xc]').forEach(b=>b.onchange=()=>{R[b.dataset.xc].on=b.checked;A.repaint(1)});$('#xz').onclick=()=>{xf=null;A.repaint(1)};
+    $('#xs').onclick=e=>{e.target.disabled=true;const l=R.filter(r=>r.on),first=l.map(r=>r.day).sort()[0];act(async()=>{for(let i=0;i<l.length;i+=300){const b=db_.batch();l.slice(i,i+300).forEach(({st,m,on,row,why,day:d,...o})=>b.set(E().doc(),{...newEntry(o,d,A.me.uid,A.me.name,'admin'),src:'excel',...(st=='ask'?{dupOk:true}:{})}));await b.commit()}await later(first);xf=null;day=first;listen();A.go('day')},`${l.length} saved from Excel`)}};
   // Sections: the admin makes his own and chooses what happens to the money
   const COL=['#46566a','#15703f','#1b62b8','#7a3fb0','#b0296b','#b32626','#c2410c','#8a5a00','#0e7480'],ICO=['tag','cash','bank','truck','user','tool','box','key','fuel','phone','plate','pill','home','book'];
   V.sections=m=>{
@@ -714,6 +881,7 @@ function admin(){
     const create=async()=>{const week={};DAYS.forEach((_,i)=>week['d'+(i+1)]=i==4?{open:540,close:780,off:false}:{open:540,close:1170,off:false});
       const q=newQr(),b=db.batch();b.set(db.doc('config/settings'),{lat:null,lng:null,cosLat:1,radius:50,maxAcc:60,grace:30,early:120,week,qrHash:await sha(q)});b.set(db.doc('config/secret'),{qr:q});await b.commit()};
     if(!canEdit)root.classList.add('view');day=dateOf(now());month=day.slice(0,7);
+    const who=root.querySelector('header>span');if(root.classList.contains('stale')&&!who?.textContent.startsWith(me.name))root.classList.remove('stale');   // another account was here before
     if(!root.classList.contains('stale')||!root.querySelector('nav.bot'))root.innerHTML=`<header><h1>${esc(SHOP_NAME)}</h1><span>${esc(me.name)}${av(me.name,34)}</span></header><main></main><nav class="np bot"></nav>`;
     const bad=e=>toast(why(e)),ready=()=>{if(S&&(sec||!canEdit)&&got.m&&got.w&&got.d&&got.h){if(!got.f){got.f=1;if(canEdit)fill().catch(bad);listen()}soon()}},got={};let rq;const soon=()=>{rq||=requestAnimationFrame(()=>{rq=0;paint()})};
     swipe(root.querySelector('main'));
@@ -746,20 +914,20 @@ function admin(){
     const f=x=>x?{status:statusOf(x),time:timeOf(x),note:x.note||''}:{status:'none',time:null,note:''};
     b.set(db.collection('log').doc(),{rec:id,by:me.email,at:stamp(),from:f(old),to:{status:o.decision??(old?statusOf({...old,...o}):'leave'),time:o.adminMin??(old?timeOf({...old,...o}):null),note:o.note??old?.note??''}});
     try{await b.commit();toast('Saved')}catch(e){toast(why(e))}}
-  const NAV={day:['Daily','home'],months:['Months','cal'],pocket:['Pocket','pocket'],today:['Attendance','clock'],more:['More','more']},UNDER={month:'today',years:'more',salary:'today',names:'more',sections:'more',workers:'more',people:'more',qr:'more',settings:'more',start:'more'};
+  const NAV={day:['Daily','home'],months:['Months','cal'],pocket:['Pocket','pocket'],today:['Attendance','clock'],more:['More','more']},UNDER={month:'today',years:'months',history:'months',quick:'more',xls:'day',salary:'today',names:'more',sections:'more',workers:'more',people:'more',qr:'more',settings:'more',start:'more'};
   const dirty=m=>[...m.querySelectorAll('input,select')].filter(i=>!/date|month/.test(i.type)&&(i.tagName=='SELECT'?i.value!=(i.querySelector('[selected]')||i.options[0])?.value:i.type=='checkbox'?i.checked!=i.defaultChecked:i.value!=i.defaultValue));
   const open=t=>{const was=tab;tab=t;if((t=='month')!=(was=='month')||!recs)listen();paint(1);scrollTo(0,0)};
   // Swipe left or right to move between pages
-  const ORDER=()=>['day','months','pocket','today','month',...(canEdit?['salary']:[]),'more'];
+  const ORDER=()=>['day','months','history','pocket','today','month',...(canEdit?['salary']:[]),'more'];
   function swipe(el){let sc,x0,y0,on,dx=0,t0;
     root.addEventListener('touchstart',e=>{const t=e.touches[0];on=e.touches.length==1&&t.clientX>24&&t.clientX<innerWidth-24&&!e.target.closest('input:not([type=date]):not([type=month]),select,textarea,nav')?1:0;sc=e.target.closest('.scroll,.chips,.who');x0=t.clientX;y0=t.clientY;dx=0;t0=Date.now()},{passive:true});
     root.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],x=t.clientX-x0,y=t.clientY-y0;if(on==1){if(Math.abs(y)>10&&Math.abs(y)>Math.abs(x)){on=0;return}if(Math.abs(x)<12)return;if(sc&&(x<0?sc.scrollLeft+sc.clientWidth<sc.scrollWidth-2:sc.scrollLeft>2)){on=0;return}on=2}dx=x;el.style.transform=`translateX(${x*.6}px)`},{passive:true});
     const end=()=>{el.style.transform='';if(on!=2){on=0;return}on=0;if(Math.abs(dx)<(Date.now()-t0<250?36:80))return;const L=ORDER(),i=L.indexOf(tab),fwd=dx<0;let to;
-      if(!fwd&&money.back())to=tab;else if(i<0)to=fwd?null:'more';else to=L[i+(fwd?1:-1)];if(!to)return;if(to!=tab){if(to=='day'||to=='months')money.refresh();open(to)}
+      if(!fwd&&money.back())to=tab;else if(i<0)to=fwd?null:tab=='xls'?'day':'more';else to=L[i+(fwd?1:-1)];if(!to)return;if(to!=tab){if(to=='day'||to=='months')money.refresh();open(to)}
       const c=fwd?'inR':'inL';el.classList.remove('inR','inL');void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),200)};
     root.addEventListener('touchend',end);root.addEventListener('touchcancel',()=>{on=0;el.style.transform=''})}
   function paint(force){
-    const n=devs.filter(d=>d.status=='pending').length+(me.role=='owner'?members.filter(m=>m.status=='pending').length:0),main=root.querySelector('main');
+    const n=devs.filter(d=>d.status=='pending').length+(canEdit?members.filter(m=>m.status=='pending').length:0),main=root.querySelector('main');
     root.querySelector('nav').innerHTML=Object.entries(NAV).map(([k,v])=>`<button data-t="${k}" class="${k==(UNDER[tab]||tab)?'on':''}">${ic(v[1])}<span>${v[0]}${k=='more'&&n?` (${n})`:''}</span></button>`).join('');
     root.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.t=='months'||b.dataset.t=='day')money.refresh();open(b.dataset.t)});
     // A live update must not wipe what is being typed: keep it and put it back.
@@ -771,6 +939,7 @@ function admin(){
     main.dataset.t=tab;main.className='stack';(V[tab]||money[tab])(main);
     if(['today','month','salary'].includes(tab)){const d=document.createElement('div');d.className='sub np';d.innerHTML=`<button class="${tab=='today'?'on':''}">Day</button><button class="${tab=='month'?'on':''}">Month</button>${canEdit?`<button class="${tab=='salary'?'on':''}">Salary</button>`:''}`;const[x,y,z]=d.children;x.onclick=()=>open('today');y.onclick=()=>open('month');if(z)z.onclick=()=>open('salary');main.prepend(d)}
     if(opened.length)main.querySelectorAll('summary').forEach(q=>{if(opened.includes(q.textContent.replace(/\d+/g,'')))q.parentNode.open=true});
+    if(['months','history','years'].includes(tab)){const d=document.createElement('div');d.className='sub np';d.innerHTML=[['months','Month'],['history','History'],['years','Year']].map(([k,n])=>`<button data-su="${k}" class="${tab==k?'on':''}">${n}</button>`).join('');d.querySelectorAll('button').forEach(b=>b.onclick=()=>open(b.dataset.su));main.prepend(d)}
     for(const[id,v]of old){const i=document.getElementById(id);if(i)i.type=='checkbox'?i.checked=v:i.value=v}
     if(!force&&fid)document.getElementById(fid)?.focus({preventScroll:true});
   }
@@ -778,14 +947,17 @@ function admin(){
   const V={
     more(m){
       const np=devs.filter(d=>d.status=='pending').length,nm=members.filter(x=>x.status=='pending').length;
-      const L=[['years','Years','chart','#1b62b8'],...(canEdit?[['workers','Workers',"phone",'#15703f',np?np+' waiting':'Phones']]:[]),['people','People','user','#7a3fb0',nm?nm+' waiting':'Admins'],...(canEdit?[['salary','Salary','cash','#8a5a00'],['sections','Sections','plus','#7a3fb0','Add your own'],['names','Saved names','search','#1b62b8','Suggestions'],['qr','QR code','qr','#46566a','Print'],['settings','Shop settings','gear','#0e7480','Location, times'],['start','Starting balance','bank','#b0296b']]:[])];
-      m.innerHTML=`<h2>More</h2><div class="tiles">${L.map(([k,v,i,c,u])=>tile(k,v,i,c,u||'').replace('data-v','data-o')).join('')}</div><button id="out" class="big2">${ic('out')}Log out</button><p class="mute" style="text-align:center">Version 28 Dec, 11:47</p>`;
+      const L=[['history','History','book','#1b62b8','Closed days'],['years','Years','chart','#0e7480'],...(canEdit?[['workers','Workers',"phone",'#15703f',np?np+' waiting':'Phones']]:[]),['people','People','user','#7a3fb0',nm?nm+' waiting':'Admins'],...(canEdit?[['salary','Salary','cash','#8a5a00'],['xls','Add from Excel','down','#15703f','Nadeem\'s sheet'],['quick','Shortcuts','check','#c2410c','Daily things'],['sections','Sections','plus','#7a3fb0','Add your own'],['names','Saved names','search','#1b62b8','Suggestions'],['qr','QR code','qr','#46566a','Print'],['settings','Shop settings','gear','#0e7480','Location, times'],['start','Starting balance','bank','#b0296b']]:[])];
+      m.innerHTML=`<h2>More</h2><div class="tiles">${L.map(([k,v,i,c,u])=>tile(k,v,i,c,u||'').replace('data-v','data-o')).join('')}</div><button id="out" class="big2">${ic('out')}Log out</button><p class="mute" style="text-align:center">Version 28 Dec, 13:09</p>`;
       m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>open(b.dataset.o));$('#out').onclick=()=>(store.del('shop_snap_a'),store.del('shop_base'),auth.signOut()).then(()=>location.reload())},
     people(m){
-      const own=me.role=='owner',R={owner:'Owner, can edit and approve',admin:'Admin, can edit and approve',viewer:'Can only see',none:'No access'};
-      m.innerHTML=`<h2>People and admins</h2>${own?`<div class="card stack"><p>Send the link by email or WhatsApp. They create an account, confirm their email, and you approve them here.</p><button class="p" id="iv" style="width:100%">Send invite link</button></div>`:'<p class="mute">Only the owner can approve people.</p>'}
-      ${members.map(x=>`<div class="card stack"><p><b>${esc(x.name)}</b><br><span class="mute">${esc(x.email)}</span><br>${x.status=='pending'?'<span class="chip pending">Waiting for approval</span>':R[x.role]}${x.bot?' (Google Sheet)':''}</p>${own&&x.role!='owner'?`<div class="row">${x.status=='pending'?`<select class="g" data-l="${x.id}" aria-label="Access"><option value="">Choose access</option><option value="admin">Admin</option><option value="viewer">Can only see</option><option value="bot">Google Sheet account</option></select><button class="ok" data-y="${x.id}">Approve</button>`:''}<button class="bad" data-z="${x.id}">Remove</button></div>`:''}</div>`).join('')}`;
-      if(!own)return;$('#iv').onclick=()=>share(link+'#admin',`${SHOP_NAME}: create your account here.`);
+      const own=canEdit,R={owner:'Owner, can edit and approve',admin:'Admin, can edit and approve',viewer:'Can only see',none:'No access'};
+      m.innerHTML=`<h2>People and admins</h2>${own?`<div class="card stack"><p>Send the link by email or WhatsApp. They create an account, confirm their email, and you approve them here.</p><button class="p" id="iv" style="width:100%">Send invite link</button></div>`:''}
+      ${own?`<div class="card stack"><h3>Who approves the day, in order</h3><p class="mute">Everyone here must approve before the day is final.</p>${money.seq().map((x,i)=>`<div class="ln"><span><b>${i+1}.</b> ${esc(x.name)}</span><span>${i?`<button data-up="${x.id}" aria-label="Move ${esc(x.name)} up">↑</button> `:''}<button data-sk="${x.id}">Take out</button></span></div>`).join('')}${money.off().map(x=>`<div class="ln"><span class="mute">${esc(x.name)}, not needed</span><button data-in="${x.id}">Put in</button></div>`).join('')}${money.seq().length<2?'<p class="err">A day needs at least two people to become final.</p>':''}</div>`:''}
+      ${members.map(x=>`<div class="card stack"><p><b>${esc(x.name)}</b><br><span class="mute">${esc(x.email)}</span><br>${x.status=='pending'?'<span class="chip pending">Waiting for approval</span>':R[x.role]}${x.bot?' (Google Sheet)':''}</p>${own&&x.role!='owner'&&x.id!=me.uid?`<div class="row">${x.status=='pending'?`<select class="g" data-l="${x.id}" aria-label="Access"><option value="">Choose access</option><option value="admin">Admin</option><option value="viewer">Can only see</option><option value="bot">Google Sheet account</option></select><button class="ok" data-y="${x.id}">Approve</button>`:''}<button class="bad" data-z="${x.id}">Remove</button></div>`:''}</div>`).join('')}`;
+      if(!own)return;const q=()=>money.seq().map(x=>x.id),of=()=>money.off().map(x=>x.id);
+      m.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const a=q(),i=a.indexOf(b.dataset.up);[a[i-1],a[i]]=[a[i],a[i-1]];run(()=>money.setOrder(a,of()))});m.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const a=q().filter(i=>i!=b.dataset.sk);if(!a.length)return toast('Keep at least one');run(()=>money.setOrder(a,[...of(),b.dataset.sk]))});m.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>run(()=>money.setOrder([...q(),b.dataset.in],of().filter(i=>i!=b.dataset.in))));
+      $('#iv').onclick=()=>share(link+'#admin',`${SHOP_NAME}: create your account here.`);
       m.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const v=m.querySelector(`[data-l="${b.dataset.y}"]`).value;if(!v)return toast('Choose the access first');run(()=>db.doc('members/'+b.dataset.y).update({status:'approved',role:v=='bot'?'viewer':v,bot:v=='bot'}))});
       m.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>ask('Remove this person? They will not be able to open the app.',()=>db.doc('members/'+b.dataset.z).delete()))},
     today(m){
